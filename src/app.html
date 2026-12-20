@@ -1035,7 +1035,7 @@ async function tripRun(){
   $("#tRes").innerHTML=`<div class="empty">Ищем концерты в ${esc(city)}…</div>`;$("#tGo").disabled=true;
   let res;
   if(NATIVE){try{res=await SP.tripSearch({lat:c[1],lon:c[2],from,to,metro:c[3]||""})}catch(err){res={mine:[],similar:[],other:[],error:String(err.message||err)}}
-    const tc=x=>{const lat=+x.lat,lon=+x.lon;return{id:x.id,a:x.a,d:x.d,noTime:x.noTime,v:x.v||"",c:x.c||city,url:x.url,lat,lon,sc:"all",other:1,trip:1,why:x.why||"",
+    const tc=x=>{const lat=+x.lat,lon=+x.lon;return{id:x.id,a:x.a,d:x.d,noTime:x.noTime,v:x.v||"",c:x.c||city,url:tmLocal(x.url,x.cc,lat,lon),lat,lon,sc:"all",other:1,trip:1,why:x.why||"",
       p:x.min?("от "+Math.round(x.min)+" "+(x.cur=="EUR"?"€":x.cur||"")):"билеты",gn:genreOf(x.genre)}};
     res={mine:(res.mine||[]).map(tc).map(e=>({...e,other:0})),similar:(res.similar||[]).map(tc),other:(res.other||[]).map(tc),error:res.error}}
   else{const fD=D(from+"T00:00"),tD=D(to+"T23:59"),days=Math.max(1,Math.round((tD-fD)/864e5)),vs=VTRIP[city]||["Sala Central","Teatro Principal","Club Norte"];let n=0;
@@ -1122,6 +1122,14 @@ document.addEventListener("click",e=>{
 /* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
 const CITIES=[["Мадрид",40.4168,-3.7038,"28755-spain-madrid"],["Барселона",41.3874,2.1686,"28714-spain-barcelona"],["Валенсия",39.4699,-0.3763,"28802-spain-valencia"],["Севилья",37.3891,-5.9845,"34871-spain-seville"],["Бильбао",43.263,-2.935,"28716-spain-bilbao"],["Малага",36.7213,-4.4214,"71431-spain-malaga"],["Сарагоса",41.6488,-0.8891,"28809-spain-zaragoza"],["Аликанте",38.3452,-0.481,"34604-spain-alicante"],["Пальма",39.5696,2.6502,""],["Лиссабон",38.7223,-9.1393,"31802-portugal-lisbon"],["Порту",41.1579,-8.6291,"31805-portugal-porto"]];
 let S={};
+/* Ticketmaster: испанские концерты открываем на ticketmaster.es, где у человека аккаунт */
+function tmLocal(u,cc,lat,lon){
+  if(!u||!/^https?:\/\/(www\.)?ticketmaster\.com\//i.test(u))return u;
+  const es=cc?cc=="ES":(isFinite(lat)&&lat>35.9&&lat<43.9&&lon>-9.4&&lon<4.4&&!(lon<-6.2&&lat<42.2&&lon<-6.8));
+  if(!es)return u;
+  const m=u.match(/\/event\/([A-Za-z0-9]+)/);
+  return m?"https://www.ticketmaster.es/event/"+m[1]:u.replace(/ticketmaster\.com/i,"ticketmaster.es");
+}
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const hashC=n=>Math.abs([...n].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%10;
 function genreOf(tm){const t=(tm||"").toLowerCase();
@@ -1135,7 +1143,7 @@ function applyState(x){
   const today=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
   const conv=(e,other)=>{const lat=+e.lat,lon=+e.lon,dist=isFinite(lat)&&lat?km(HOME.lat,HOME.lon,lat,lon):9999;
     const sale=e.presale&&new Date(e.presale)>TODAY?e.presale:e.sale&&new Date(e.sale)>TODAY?e.sale:null;
-    return {id:e.id,vf:e.vf,src:e.src,a:e.a,d:e.d,noTime:e.noTime,v:e.v||"",c:e.c||"",addr:e.addr,url:e.url,lat,lon,sc:dist<=50?"city":"all",
+    return {id:e.id,vf:e.vf,src:e.src,a:e.a,d:e.d,noTime:e.noTime,v:e.v||"",c:e.c||"",addr:e.addr,url:tmLocal(e.url,e.cc,lat,lon),lat,lon,sc:dist<=50?"city":"all",
       p:e.min?("от "+Math.round(e.min)+" "+(e.cur=="EUR"?"€":e.cur||"")):"билеты",
       pre:sale?(sale===e.presale?"Предпродажа с ":"Продажа с ")+fmtSale(sale):"",saleTs:sale?new Date(sale).getTime():0,
       new:!other&&e.fs&&Date.now()-e.fs<7*864e5?1:0,other:other?1:0,resched:e.resched,gn:genreOf(e.genre),like:e.like}};
@@ -1190,7 +1198,7 @@ function keySheet(kind){
   if(kind=="sl")return slSheet();
   const lf=kind=="lf";
   $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">${lf?"Last.fm":"Ticketmaster"}</h3>
-   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. Ключ бесплатный: last.fm/api/account/create. Поставь Pano Scrobbler, чтобы туда попадала музыка из YouTube Music и Spotify.":"Consumer Key из developer.ticketmaster.com → My Apps. Бесплатно, 5000 запросов в день."}</p>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. Ключ бесплатный: last.fm/api/account/create. Поставь Pano Scrobbler, чтобы туда попадала музыка из YouTube Music и Spotify.":"Consumer Key для поиска концертов. Это отдельный бесплатный аккаунт разработчика на developer.ticketmaster.com (любая почта), он не связан с твоим аккаунтом на ticketmaster.es. После входа: My Apps → Consumer Key. Билеты всё равно открываются на ticketmaster.es."}</p>
    ${lf?`<div class="search" style="margin-bottom:10px"><input id="kUser" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>`:""}
    <div class="search" style="margin-bottom:16px"><input id="kKey" placeholder="Ключ API" value="${esc(lf?S.lfKey||"":S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    <div class="acts"><button class="big pri" id="kSave">Сохранить и обновить</button><button class="big" id="kOpen" style="grid-column:1/-1">Получить ключ</button></div></div>`;
@@ -1232,7 +1240,7 @@ function nativeOb(n){obN=n;$("#ob").classList.add("on");const I=$("#obIn");
    <div class="search" style="margin-bottom:10px"><input id="oU" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>
    <div class="search"><input id="oK" placeholder="Ключ API Last.fm" value="${esc(S.lfKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    <div class="foot"><button class="big pri" id="o2">Дальше</button><button class="big" id="oGet" data-url="https://www.last.fm/api/account/create" style="background:none;border:0;color:var(--mut)">Получить ключ</button><button class="big" id="oSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
-  if(n==2)I.innerHTML=`${dots}<h1>Афиша<i>.</i></h1><p class="lead">Ключ Ticketmaster (Consumer Key) и твой город.</p>
+  if(n==2)I.innerHTML=`${dots}<h1>Афиша<i>.</i></h1><p class="lead">Ключ Ticketmaster (Consumer Key) и твой город. Ключ берётся на developer.ticketmaster.com: это отдельный аккаунт разработчика, не твой аккаунт на ticketmaster.es.</p>
    <div class="search" style="margin-bottom:14px"><input id="oT" placeholder="Ключ Ticketmaster" value="${esc(S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    ${cityRow()}
    <div class="foot"><button class="big pri" id="o3">Дальше</button><button class="big" id="oGet" data-url="https://developer-acct.ticketmaster.com/user/login" style="background:none;border:0;color:var(--mut)">Получить ключ</button></div>`;
