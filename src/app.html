@@ -365,6 +365,7 @@ body.dz .scrim{z-index:32}body.dz .sheet{z-index:33}
 
     <section class="view" id="v-me">
       <div class="card" id="diaryCard" style="margin-top:8px"></div>
+      <div class="card" id="friendsCard"></div>
       <h2>Музыкальные сервисы</h2>
       <div class="card" id="svcCard"></div>
       <h2>Где искать концерты</h2>
@@ -531,7 +532,7 @@ function feed(){
 }
 function row(e){const a=A(e.a)||{s:[],gn:"other",c:0,h:""},d=D(e.d);
   const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">${e.disco?"Открытие":e.trip&&!e.why?"В городе":"Похоже на твоих"}</span>`:e.vf&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">★ Любимый зал</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
-  return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${srcHtml(a.s)}</div></button>`}
+  return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${(()=>{const n=friendsOn(e).length;return n?`<span class="pill" title="Друзья">👥 ${n}</span>`:srcHtml(a.s)})()}</div></button>`}
 
 function artists(){
   const q=$("#q").value.trim().toLowerCase();
@@ -599,7 +600,7 @@ function mapView(){
   $("#mList").innerHTML=list.map(row).join("")||`<div class="empty">Ничего не нашли. Попробуй «Все концерты» или другие даты.</div>`;
   $("#mqx").style.display=$("#mq").value?"":"none";
 }
-function all(){feed();artists();inbox();me();diaryCard();mapView();if(aSeg=="ven")venues()}
+function all(){feed();artists();inbox();me();diaryCard();friendsCard();mapView();if(aSeg=="ven")venues()}
 
 function open(id){
   const e=evById(id);if(!e)return;const a=A(e.a)||{s:[],c:0,h:"",gn:"other"},d=D(e.d);
@@ -608,6 +609,7 @@ function open(id){
   $("#sheet").innerHTML=`<div class="cov" style="background:${g(a.c)}"><i class="grab"></i><button class="x" id="close" aria-label="Закрыть">×</button><h3>${esc(e.a)}</h3></div>
   <div class="sb"><dl class="kv"><dt>Когда</dt><dd>${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}${e.noTime?"":", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}${e.resched?" · перенесён":""}</dd><dt>Где</dt><dd>${esc(e.v)}, ${esc(e.c)}</dd><dt>Билеты</dt><dd>${esc(e.p)}${e.low?" · <span style='color:var(--dot)'>осталось мало</span>":""}</dd>${e.pre?`<dt>Продажа</dt><dd>${esc(e.pre)}</dd>`:""}</dl>
   <div class="why">Почему ты это видишь: <b>${esc(e.vf&&!ART.some(x=>x.n===e.a)?"концерт в зале «"+e.v+"», за которым ты следишь":e.why||a.h)}</b>${a.s.length?" · "+a.s.map(s=>SRC[s]).join(", "):""}${e.listeners>=0&&e.listeners!=null?" · "+fmtL(e.listeners):""}</div>
+  ${(()=>{const fr=friendsOn(e);return fr.length?`<div class="why" style="display:flex;align-items:center;gap:10px"><span>${fr.map(fav).join("")}</span><span>Идут: <b>${fr.map(f=>esc(f.name)).join(", ")}</b></span></div>`:""})()}
   <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${!e.vf||ART.some(x=>x.n===e.a)?`<button class="big" id="slb" style="grid-column:1/-1">🎤 Что сыграют: сетлист</button>`:""}${e.disco?`<button class="big" data-play="${esc(e.a)}" id="pv" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Послушать 30 секунд</button>`:""}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}${e.v?`<button class="big ${VF.has(e.v)?"going":""}" data-vf="${esc(e.v)}" style="grid-column:1/-1">${VF.has(e.v)?"★ Следишь за залом":"☆ Следить за залом «"+esc(e.v)+"»"}</button>`:""}</div></div>`;
   $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
   $("#close").onclick=close;
@@ -884,7 +886,7 @@ const snap=e=>({id:e.id,a:e.a,d:e.d,v:e.v||"",c:e.c||"",p:e.p||"",url:e.url||"",
 function syncGoing(){
   Object.keys(st.going).forEach(id=>{const e=evById(id);if(st.going[id]&&e)st.gev[id]=snap(e);if(!st.going[id])delete st.gev[id]});
   Object.keys(st.saved).concat(Object.keys(st.going)).forEach(id=>{const t=TRIP.find(x=>x.id==id);if(t&&(st.saved[id]||st.going[id]))st.extra[id]=snap(t)});
-  mixExtra();save();if(NATIVE)SP.setSettings({goingEv:Object.values(st.gev).filter(e=>D(e.d)>new Date(Date.now()-864e5))});
+  mixExtra();save();frPush();if(NATIVE)SP.setSettings({goingEv:Object.values(st.gev).filter(e=>D(e.d)>new Date(Date.now()-864e5))});
 }
 function mixExtra(){const have=new Set(EV.map(e=>e.id)),today=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
   Object.values(st.extra).forEach(e=>{if(!have.has(e.id)&&D(e.d)>=today&&(st.saved[e.id]||st.going[e.id]))EV.push({...e,sc:"all",other:ART.some(a=>a.n===e.a)?0:1,trip:1})})}
@@ -1044,6 +1046,74 @@ function tripShow(res){
 }
 document.addEventListener("click",e=>{if(e.target.closest("#tripBtn"))tripSheet()});
 
+/* ================= Друзья (Firebase: анонимный вход + Firestore REST) ================= */
+const FB={apiKey:"",projectId:""};
+const fbOn=()=>NATIVE&&FB.apiKey&&FB.projectId;
+st.fr=st.fr||(NATIVE?{list:[],me:null}:{me:{name:"Паша",code:"PASHA7"},list:[
+  {uid:"d1",name:"Маша",going:[{id:"1",a:"Fontaines D.C.",d:"2027-03-14T21:00",v:"La Riviera"},{id:"d1",a:"Rusos Blancos",d:"2027-01-15T21:00",v:"Sala El Sol"}]},
+  {uid:"d2",name:"Лёша",going:[{id:"1",a:"Fontaines D.C.",d:"2027-03-14T21:00",v:"La Riviera"},{id:"7",a:"Massive Attack",d:"2027-07-09T22:00",v:"Mad Cool Festival"}]},
+  {uid:"d3",name:"Inés",going:[{id:"3",a:"Molchat Doma",d:"2027-02-08T20:30",v:"Sala But"}]}]});
+let fbTok=null;
+async function fbAuth(){
+  if(fbTok&&fbTok.exp>Date.now()+6e4)return fbTok;
+  const s=JSON.parse(localStorage.getItem("soon_fb")||"null");
+  let r;
+  if(s&&s.refresh){r=await(await fetch("https://securetoken.googleapis.com/v1/token?key="+FB.apiKey,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(s.refresh)})).json();
+    if(r.id_token)fbTok={id:r.id_token,uid:r.user_id,refresh:r.refresh_token,exp:Date.now()+(+r.expires_in)*1e3}}
+  if(!fbTok||fbTok.exp<Date.now()){r=await(await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FB.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'})).json();
+    if(!r.idToken)throw new Error("Firebase: "+(r.error&&r.error.message||"нет входа"));fbTok={id:r.idToken,uid:r.localId,refresh:r.refreshToken,exp:Date.now()+(+r.expiresIn)*1e3}}
+  localStorage.setItem("soon_fb",JSON.stringify({refresh:fbTok.refresh,uid:fbTok.uid}));return fbTok;
+}
+const fsURL=p=>`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${p}`;
+const toFs=v=>v===null||v===undefined?{nullValue:null}:Array.isArray(v)?{arrayValue:{values:v.map(toFs)}}:typeof v=="object"?{mapValue:{fields:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,toFs(x)]))}}:typeof v=="number"?{doubleValue:v}:typeof v=="boolean"?{booleanValue:v}:{stringValue:String(v)};
+const fromFs=v=>v.arrayValue?(v.arrayValue.values||[]).map(fromFs):v.mapValue?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,fromFs(x)])):v.doubleValue!=null?+v.doubleValue:v.integerValue!=null?+v.integerValue:v.booleanValue!=null?v.booleanValue:v.stringValue!=null?v.stringValue:null;
+async function fsGet(p){const t=await fbAuth(),r=await fetch(fsURL(p),{headers:{Authorization:"Bearer "+t.id}});if(r.status==404)return null;const j=await r.json();if(j.error)throw new Error(j.error.message);return fromFs({mapValue:{fields:j.fields}})}
+async function fsSet(p,o,create){const t=await fbAuth(),r=await fetch(fsURL(p)+(create?"?currentDocument.exists=false":""),{method:"PATCH",headers:{Authorization:"Bearer "+t.id,"Content-Type":"application/json"},body:JSON.stringify({fields:toFs(o).mapValue.fields})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j}
+const myGoing=()=>Object.values(st.gev).filter(e=>D(e.d)>new Date(Date.now()-864e5)).map(e=>({id:String(e.id),a:e.a,d:e.d,v:e.v||"",c:e.c||""}));
+async function frPush(){if(!fbOn()||!st.fr.me)return;try{const t=await fbAuth();await fsSet("users/"+t.uid,{name:st.fr.me.name,code:st.fr.me.code,going:myGoing(),ts:Date.now()})}catch(_){}}
+async function frSetup(name){
+  const t=await fbAuth();let code;
+  for(let i=0;i<6;i++){code=Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");try{await fsSet("codes/"+code,{uid:t.uid},true);break}catch(e){code=null}}
+  if(!code)throw new Error("Не получилось выдать код");
+  st.fr.me={name,code};save();await frPush();
+}
+async function frAdd(code){
+  code=code.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(!code)return;
+  if(!fbOn()){toast("В демо друзья ненастоящие");return}
+  const c=await fsGet("codes/"+code);if(!c)throw new Error("Нет такого кода");
+  if(st.fr.list.some(f=>f.uid==c.uid)||c.uid==(fbTok&&fbTok.uid))throw new Error("Уже в друзьях");
+  const u=await fsGet("users/"+c.uid)||{};st.fr.list.push({uid:c.uid,name:u.name||code,going:u.going||[]});save();
+}
+async function frRefresh(){if(!fbOn()||!st.fr.list.length)return;await Promise.all(st.fr.list.map(async f=>{try{const u=await fsGet("users/"+f.uid);if(u){f.name=u.name||f.name;f.going=u.going||[]}}catch(_){}}));save();all()}
+/* кто из друзей идёт: тот же концерт или тот же артист в тот же день */
+function friendsOn(e){const dl=String(e.d).slice(0,10);return st.fr.list.filter(f=>(f.going||[]).some(g=>String(g.id)==String(e.id)||(nkey(g.a)==nkey(e.a)&&String(g.d).slice(0,10)==dl)))}
+const fav=(f,i)=>`<i style="display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;margin-left:${i?-8:0}px;border:2px solid var(--bg);background:${g(hashC(f.name))};color:#fff;font:600 11px Geist,sans-serif;font-style:normal">${esc(ini(f.name)||"?")}</i>`;
+function friendsCard(){const el=$("#friendsCard");if(!el)return;
+  if(NATIVE&&!fbOn()){el.innerHTML=`<div class="row"><div class="t">Друзья<small>Скоро: видно, кто из друзей идёт на концерт</small></div></div>`;return}
+  const L=st.fr.list;
+  el.innerHTML=st.fr.me?`<div class="row"><div class="t">Друзья · ${L.length}<small>Твой код: <b style="font-family:'Geist Mono',monospace;color:var(--ink)">${esc(st.fr.me.code)}</b></small></div><button class="cbtn ok" id="frAddB">Добавить</button><button class="cbtn" id="frInvite">Позвать</button></div>
+    ${L.map(f=>{const n=(f.going||[]).filter(x=>D(x.d)>=TODAY).length;return `<div class="row">${fav(f,0)}<div class="t">${esc(f.name)}<small>${n?n+" "+plural(n,["концерт","концерта","концертов"])+" в планах":"пока без планов"}</small></div><button class="cbtn ok" data-frdel="${esc(f.uid)}">Убрать</button></div>`}).join("")}`
+   :`<div class="row"><div class="t">Друзья<small>Смотри, кто из друзей идёт на те же концерты</small></div><button class="cbtn" id="frStart">Включить</button></div>`;
+}
+function frSheet(kind){
+  const start=kind=="start";
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">${start?"Как тебя показывать друзьям?":"Код друга"}</h3>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${start?"Друзья увидят только имя и концерты, на которые ты отметил «Иду».":"Попроси у друга код из его Soon. (Я → Друзья)."}</p>
+   <div class="search" style="margin-bottom:16px"><input id="frIn" placeholder="${start?"Имя":"Например, K7M2QX"}" autocomplete="off" ${start?"":'autocapitalize="characters"'}></div>
+   <div class="acts"><button class="big pri" id="frOk">${start?"Готово":"Добавить"}</button></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#frOk").onclick=async()=>{const v=$("#frIn").value.trim();if(!v)return;$("#frOk").disabled=true;
+    try{if(start){if(fbOn())await frSetup(v);else{st.fr.me={name:v,code:"DEMO42"};save()}}else await frAdd(v);close();all();toast(start?"Готово! Позови друзей":"Добавили")}
+    catch(err){$("#frOk").disabled=false;toast(String(err.message||err))}};
+}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#frStart"))return frSheet("start");
+  if(e.target.closest("#frAddB"))return frSheet("add");
+  if(e.target.closest("#frInvite")){const t=`Я в Soon. — не пропускаю концерты любимых артистов. Добавь меня в друзья по коду ${st.fr.me.code}, будем видеть, кто куда идёт.`;
+    NATIVE?Capacitor.Plugins.Share.share({text:t}).catch(()=>{}):(navigator.clipboard&&navigator.clipboard.writeText(t),toast("Скопировали приглашение"));return}
+  const d=e.target.closest("[data-frdel]");if(d){st.fr.list=st.fr.list.filter(f=>f.uid!==d.dataset.frdel);save();all();return}
+});
+
 /* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
 const CITIES=[["Мадрид",40.4168,-3.7038,"28755-spain-madrid"],["Барселона",41.3874,2.1686,"28714-spain-barcelona"],["Валенсия",39.4699,-0.3763,"28802-spain-valencia"],["Севилья",37.3891,-5.9845,"34871-spain-seville"],["Бильбао",43.263,-2.935,"28716-spain-bilbao"],["Малага",36.7213,-4.4214,"71431-spain-malaga"],["Сарагоса",41.6488,-0.8891,"28809-spain-zaragoza"],["Аликанте",38.3452,-0.481,"34604-spain-alicante"],["Пальма",39.5696,2.6502,""],["Лиссабон",38.7223,-9.1393,"31802-portugal-lisbon"],["Порту",41.1579,-8.6291,"31805-portugal-porto"]];
 let S={};
@@ -1189,10 +1259,10 @@ async function nativeInit(){
     if(!$("#v-feed").classList.contains("on"))return show("feed");
     Capacitor.Plugins.App.minimizeApp();
   });
-  Capacitor.Plugins.App.addListener("resume",async()=>{const x=await SP.getState();applyState(x);if(x.tmKey&&Date.now()-x.lastSync>3*3600e3)nativeSync(true)});
+  Capacitor.Plugins.App.addListener("resume",async()=>{const x=await SP.getState();applyState(x);frRefresh();if(x.tmKey&&Date.now()-x.lastSync>3*3600e3)nativeSync(true)});
   try{const v=localStorage.getItem("soon_tab");if(v)show(v)}catch(e){}
   $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)try{localStorage.setItem("soon_tab",b.dataset.v)}catch(_){}});
-  S=await SP.getState();st.nt.quiet=S.quiet?1:0;applyState(S);
+  S=await SP.getState();st.nt.quiet=S.quiet?1:0;applyState(S);frRefresh();
   if(!S.tmKey)nativeOb(0);else if(Date.now()-S.lastSync>3*3600e3)nativeSync(true);
 }
 
