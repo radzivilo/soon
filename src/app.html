@@ -55,8 +55,10 @@ h2{font-size:15px;font-weight:500;color:var(--mut);margin:24px 0 10px;display:fl
 .ev .d{text-align:center;line-height:1}
 .ev .d b{display:block;font-size:26px;font-weight:500;letter-spacing:-.03em}
 .ev .d small{font-size:12px;color:var(--mut)}
-.ev .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ev .t small{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.ev.r2{grid-template-columns:44px minmax(0,1fr);gap:12px}
+.ev .m{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}.ev .m:empty{display:none}
+.ev .t small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;color:var(--mut);line-height:1.3;margin-top:2px}
 .ev .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
 .pill.red{color:var(--dot);border-color:currentColor}
@@ -239,7 +241,8 @@ nav.tabs button.on .cnt{display:none}
 .dcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 16px;border-radius:26px;background:var(--card);border:1px solid var(--line);text-align:left;margin:0 0 4px}
 .dcard .stk{display:flex}.dcard .stk i{width:40px;height:40px;border-radius:50%;border:2px solid var(--bg);margin-left:-14px;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font:600 13px Geist,sans-serif;font-style:normal}
 .dcard .stk i:first-child{margin-left:0}
-.dcard b{display:block;font-weight:500}.dcard small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard b{display:block;font-weight:500}.dcard small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--mut);font-size:14px;line-height:1.3}
+@media(max-width:330px){nav.tabs button{padding:0 10px;min-width:42px;height:44px}nav.tabs button.on span{display:none}main{padding-left:14px;padding-right:14px}.dcard .stk i:nth-child(n+2){display:none}.ev.r2{grid-template-columns:36px minmax(0,1fr);gap:10px;padding:10px 12px}.ev .d b{font-size:22px}}
 .dcard .go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
 #disc{position:fixed;inset:0;z-index:31;background:var(--bg);display:none;flex-direction:column}
 #disc.on{display:flex}
@@ -532,7 +535,8 @@ function feed(){
 }
 function row(e){const a=A(e.a)||{s:[],gn:"other",c:0,h:""},d=D(e.d);
   const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">${e.disco?"Открытие":e.trip&&!e.why?"В городе":"Похоже на твоих"}</span>`:e.vf&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">★ Любимый зал</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
-  return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${(()=>{const n=friendsOn(e).length;return n?`<span class="pill" title="Друзья">👥 ${n}</span>`:srcHtml(a.s)})()}</div></button>`}
+  const fn=friendsOn(e).length;
+  return `<button class="ev r2" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)}${e.c?" · "+esc(e.c):""}</small><div class="m">${tag}${fn?`<span class="pill" title="Друзья">👥 ${fn}</span>`:""}${a.s&&a.s.length?srcHtml(a.s):""}</div></div></button>`}
 
 function artists(){
   const q=$("#q").value.trim().toLowerCase();
