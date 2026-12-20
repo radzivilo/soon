@@ -644,9 +644,9 @@ function bPlace(n,k){
     F.appendChild(el);bFit(el);bShown.push(n);return true}}
   return false}
 function bFit(el){/* уменьшаем шрифт, пока имя не влезет в круг */
-  const sp=el.firstChild;let f=parseFloat(getComputedStyle(el).fontSize);
-  for(let i=0;i<14&&f>9&&(sp.scrollWidth>el.clientWidth*.68+1||sp.scrollHeight>el.clientHeight*.68+1);i++){f-=1;el.style.setProperty("font-size",f+"px","important")}
-  if(sp.scrollWidth>el.clientWidth*.68+1){sp.style.wordBreak="break-word";sp.style.overflowWrap="anywhere"}}
+  const sp=el.firstChild,pad=parseFloat(getComputedStyle(el).paddingLeft)||0,iw=el.clientWidth-2*pad,ih=el.clientHeight-2*pad;let f=parseFloat(getComputedStyle(el).fontSize);
+  for(let i=0;i<14&&f>9&&(sp.scrollWidth>iw||sp.scrollHeight>ih);i++){f-=1;el.style.setProperty("font-size",f+"px","important")}
+  if(sp.scrollWidth>iw){sp.style.wordBreak="break-word";sp.style.overflowWrap="anywhere"}}
 function burst(b){/* лопание: кольцо, капли и «+1» */
   const F=$("#field"),cx=b.offsetLeft+b.offsetWidth/2,cy=b.offsetTop+b.offsetHeight/2,r=b.offsetWidth/2,dot=!!document.documentElement.dataset.skin;
   const c=dot?"#f5f5f5":GEN[b.dataset.k][1],add=el=>{el.style.setProperty("--c",c);F.appendChild(el);el.addEventListener("animationend",()=>el.remove())};
@@ -657,6 +657,7 @@ function burst(b){/* лопание: кольцо, капли и «+1» */
   const p=document.createElement("i");p.className="bplus";p.textContent="+ "+b.dataset.n;Object.assign(p.style,{left:cx+"px",top:cy+"px"});add(p);
   try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}}
 function bFill(){const F=$("#field");F.innerHTML="";bShown=[];let tries=0;while(tries++<40){const c=bNext(bg);if(!c||!bPlace(...c))break}}
+document.fonts&&document.fonts.addEventListener("loadingdone",()=>$$("#field .bb").forEach(bFit));
 function bUI(){$("#bgen").innerHTML=`<button data-gen="" class="${bg?"":"on"}">Все</button>`+Object.keys(GEN).map(k=>`<button data-gen="${k}" class="${bg==k?"on":""}"><b style="background:${GEN[k][1]}"></b>${GEN[k][0]}</button>`).join("");
   $("#picked").innerHTML=bPicked.map(([n])=>`<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join("")||`<span class="sub" style="font-size:14px;align-self:center">Выбранные появятся здесь</span>`;
   $("#bubC").textContent="Выбрано "+bPicked.length;$("#bubOk").textContent=bPicked.length?"Готово · +"+bPicked.length:"Готово"}
@@ -1042,7 +1043,7 @@ function tripShow(res){
   const sec=(t,l,more)=>l.length?`<h2><span>${t}</span><span>${l.length}</span></h2><div class="list">${l.slice(0,more||99).map(row).join("")}</div>`:"";
   $("#tRes").innerHTML=(res.error&&!TRIP.length?`<div class="empty">Не получилось: ${esc(res.error)}</div>`:"")
    +sec("Твои артисты",res.mine)+sec("Похожие на твоих",res.similar)+sec("Ещё в городе",res.other,40)
-   +(TRIP.length?"":`<div class="empty">На эти даты ничего не нашли. Попробуй расширить даты.</div>`);
+   +(TRIP.length||res.error?"":`<div class="empty">На эти даты ничего не нашли. Попробуй расширить даты.</div>`);
 }
 document.addEventListener("click",e=>{if(e.target.closest("#tripBtn"))tripSheet()});
 
