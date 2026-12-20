@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Скоро.</string>
+    <string name="title_activity_main">Скоро.</string>
+    <string name="channel_announce">Новые концерты</string>
+    <string name="channel_announce_desc">Когда твои артисты объявляют концерт рядом с тобой</string>
+</resources>

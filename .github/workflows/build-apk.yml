@@ -1,0 +1,55 @@
+name: Собрать APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Зависимости
+        run: npm ci
+
+      - name: Веб-слой → Android
+        run: npm run sync
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Сборка APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Имя файла
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Soon-1.0.${{ github.run_number }}.apk"
+
+      - name: Релиз (скачать на телефон)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Soon. / Скоро. 1.0.${{ github.run_number }}
+          body: |
+            Открой этот релиз на телефоне, скачай **Soon-1.0.${{ github.run_number }}.apk** и установи.
+            Новая версия ставится поверх старой, настройки и сохранённые концерты остаются.
+          files: dist/*
+          make_latest: true

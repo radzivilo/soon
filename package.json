@@ -1,0 +1,22 @@
+{
+  "name": "soon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Soon. / Скоро. — концерты твоих артистов рядом",
+  "scripts": {
+    "build:www": "python3 tools/build_www.py",
+    "sync": "python3 tools/build_www.py && npx cap sync android",
+    "icons": "python3 tools/make_icons.py"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/browser": "7.0.5",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/share": "7.0.4",
+    "@capacitor/status-bar": "7.0.6"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11"
+  }
+}

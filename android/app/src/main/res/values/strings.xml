@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Soon.</string>
+    <string name="title_activity_main">Soon.</string>
+    <string name="package_name">app.soon.concerts</string>
+    <string name="custom_url_scheme">app.soon.concerts</string>
+    <string name="channel_announce">New concerts</string>
+    <string name="channel_announce_desc">When artists you listen to announce a show near you</string>
+</resources>

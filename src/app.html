@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soon. — прототип</title>
+<meta name="claude:search" content="Кликабельный прототип мобильного приложения о концертах любимых артистов: подключение Spotify, YouTube Music и Apple Music, выбор артистов пузырями, жанры, рекомендации, афиша концертов в городе и стране, список артистов, карта концертов с поиском, лента уведомлений и настройки. Стеклянный монохромный дизайн с красной точкой, светлая и тёмная тема. Данные в демо вымышленные.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Doto:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2ef,#09090b);--ink:light-dark(#0c0c0e,#f3f3f5);--mut:light-dark(#5f5f66,#8e8e98);
+--glass:light-dark(rgba(255,255,255,.56),rgba(30,30,38,.45));--card:light-dark(rgba(255,255,255,.72),rgba(24,24,30,.72));
+--line:light-dark(rgba(12,12,14,.08),rgba(255,255,255,.08));--dot:light-dark(#ff5a36,#ff6a48);
+--orb:light-dark(#111114,#f3f3f5);--orbink:light-dark(#fff,#0c0c0e);--aura:light-dark(1,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
+.aura{position:fixed;inset:-20%;z-index:0;opacity:var(--aura);filter:blur(60px);pointer-events:none;
+background:radial-gradient(40% 30% at 15% 10%,#b6a9ff88,transparent 70%),radial-gradient(40% 30% at 90% 20%,#ffbf9e88,transparent 70%),radial-gradient(45% 35% at 60% 95%,#a3e6cf77,transparent 70%)}
+#app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px}
+.logo{font-weight:600;font-size:22px;letter-spacing:-.03em}.logo i{font-style:normal;color:var(--dot)}
+.hb{width:44px;height:44px;border-radius:50%;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.hb svg{width:20px;height:20px}
+.hb b{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--dot);border:2px solid var(--bg)}
+main{flex:1;overflow-y:auto;padding:6px 20px 120px;scrollbar-width:none}
+main::-webkit-scrollbar{display:none}
+.view{display:none;animation:in .28s ease}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{padding:10px 0 18px}
+.hero .k{font-size:15px;color:var(--mut)}
+.hero .n{font-size:64px;font-weight:300;letter-spacing:-.05em;line-height:1}
+.hero .n i{font-style:normal;color:var(--dot)}
+.hero .s{font-size:15px;color:var(--mut);margin-top:6px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-bottom:22px}
+.seg button{flex:1 1 auto;height:40px;border-radius:999px;font-size:13.5px;color:var(--mut);padding:0 8px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:500}
+h2{font-size:15px;font-weight:500;color:var(--mut);margin:24px 0 10px;display:flex;justify-content:space-between}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.fc{flex:0 0 72%;scroll-snap-align:start;border-radius:28px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-align:left}
+.fc .art{height:150px;position:relative;display:flex;align-items:flex-end;padding:14px}
+.fc .art span{font-size:26px;font-weight:600;letter-spacing:-.03em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.25);line-height:1.05}
+.fc .meta{padding:12px 14px 14px;font-size:14px;color:var(--mut)}
+.fc .meta b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.new{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px 4px 8px;border-radius:999px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(8px)}
+.new:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff6a48}
+.list{display:flex;flex-direction:column;gap:8px}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.ev .d{text-align:center;line-height:1}
+.ev .d b{display:block;font-size:26px;font-weight:500;letter-spacing:-.03em}
+.ev .d small{font-size:12px;color:var(--mut)}
+.ev .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .t small{display:block;font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.red{color:var(--dot);border-color:currentColor}
+.src{display:flex;gap:3px}
+.src i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-style:normal;font-weight:600;color:#fff}
+.sp{background:#1db954}.lf{background:#d51007;font-size:7px!important;letter-spacing:-.04em}.yt{background:#ff0033}.am{background:#fa2d48}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:15px;flex:none}
+.ar{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.ar .t{flex:1}
+.ar .t b{display:block;font-weight:500}
+.ar .t small{color:var(--mut);font-size:14px}
+.bell{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.bell.on{color:var(--dot)}
+.bell svg{width:20px;height:20px}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.search input{flex:1;border:0;background:none;outline:0;font-size:16px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 6px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px}
+.stat b{display:block;font-size:24px;font-weight:500;letter-spacing:-.03em}
+.stat small{font-size:13px;color:var(--mut)}
+.nt{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.nt .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:var(--glass);border:1px solid var(--line)}
+.nt b{font-weight:500;display:block}
+.nt p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.nt.unread{border-color:color-mix(in srgb,var(--dot) 45%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:4px 16px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}.row .t small{display:block;color:var(--mut);font-size:13px}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:var(--ink)}.sw.on:after{transform:translateX(20px);background:var(--bg)}
+.cbtn{height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;background:var(--ink);color:var(--bg);flex:none}
+.cbtn.ok{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.logo-s{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+input[type=range]{width:100%;accent-color:var(--dot);height:32px}
+nav.tabs{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;display:flex;gap:4px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 10px 30px -10px rgba(0,0,0,.25)}
+nav.tabs button{height:48px;min-width:48px;padding:0 14px;border-radius:999px;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px;position:relative}
+nav.tabs button span{display:none}
+nav.tabs button.on{background:var(--ink);color:var(--bg)}
+nav.tabs button.on span{display:inline;font-weight:500}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs .cnt{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--dot)}
+nav.tabs button.on .cnt{display:none}
+.scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;z-index:9;width:min(100%,520px);max-height:92%;overflow-y:auto;transform:translate(-50%,105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);background:var(--bg);border-radius:32px 32px 0 0;padding-bottom:24px}
+.sheet.on{transform:translate(-50%,0)}
+.sheet .cov{height:220px;position:relative;display:flex;align-items:flex-end;padding:20px;border-radius:32px 32px 0 0}
+.sheet .cov h3{margin:0;font-size:38px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.25)}
+.grab{position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:rgba(255,255,255,.7)}
+.x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;font-size:20px;backdrop-filter:blur(8px)}
+.sb{padding:18px 20px 0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;font-size:15px;margin:0 0 16px}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.why{border-radius:20px;padding:14px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--mut);margin-bottom:16px}
+.why b{color:var(--ink);font-weight:500}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big{height:52px;border-radius:999px;font-weight:500;background:var(--glass);border:1px solid var(--line)}
+.big.pri{background:var(--ink);color:var(--bg);grid-column:1/-1}
+.big.going{background:var(--dot);color:#fff;border-color:transparent}
+.push{position:fixed;top:10px;left:50%;z-index:20;width:min(calc(100% - 20px),500px);transform:translate(-50%,-140%);transition:transform .4s cubic-bezier(.2,.9,.2,1.1);display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:14px;border-radius:26px;background:light-dark(rgba(250,250,250,.86),rgba(36,36,42,.86));backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);box-shadow:0 18px 40px -12px rgba(0,0,0,.35);text-align:left}
+.push.on{transform:translate(-50%,0)}
+.push .ai{width:40px;height:40px;border-radius:12px;background:#000;display:grid;place-items:center}
+.push small{font-size:12px;color:var(--mut)}
+.push b{display:block;font-weight:600;font-size:15px}
+.push p{margin:0;font-size:14px}
+.toast{position:fixed;left:50%;bottom:104px;z-index:21;transform:translate(-50%,20px);opacity:0;transition:.25s;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#ob{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
+#ob.on{display:flex}
+#ob .in{position:relative;z-index:1;max-width:520px;width:100%;margin:0 auto;padding:40px 22px 30px;display:flex;flex-direction:column;min-height:100%}
+#ob h1{font-size:40px;font-weight:500;letter-spacing:-.04em;line-height:1.02;margin:22px 0 10px}
+#ob h1 i{font-style:normal;color:var(--dot)}
+#ob .lead{color:var(--mut);margin:0 0 24px}
+#ob .foot{margin-top:auto;padding-top:20px;display:grid;gap:8px}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:4px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--ink)}
+.city{display:flex;align-items:center;gap:12px;padding:16px;border-radius:24px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.city b{display:block;font-size:20px;font-weight:500}
+.city small{color:var(--mut)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -20px 12px;padding:0 20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;color:var(--mut)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:transparent}
+.chips i{width:1px;background:var(--line);flex:none;margin:6px 2px}
+.map{position:relative;border-radius:28px;overflow:hidden;background:light-dark(#e4ebee,#0f1317);border:1px solid var(--line)}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.map .land{fill:light-dark(#fbfbf9,#1c1c22);stroke:light-dark(#d5d5d0,#2c2c33);stroke-width:1.2}
+.map .land.dim{fill:light-dark(#f0f0ec,#16161b)}
+.map .lbl{font:500 17px Geist,sans-serif;fill:var(--mut)}
+.map .pin{cursor:pointer}
+.map .pin circle.b{fill:var(--ink);stroke:var(--bg);stroke-width:3}
+.map .pin.oth circle.b{fill:var(--bg);stroke:var(--mut);stroke-width:2}
+.map .pin.sel circle.b{fill:var(--dot)}
+.map .pin text{font:600 20px Geist,sans-serif;fill:var(--bg);text-anchor:middle;dominant-baseline:central}
+.map .pin.oth text{fill:var(--ink)}
+.map .pin.sel text{fill:#fff}
+.map .pin .nw{fill:var(--dot);stroke:var(--bg);stroke-width:2}
+.map .pin .vn{font:500 19px Geist,sans-serif;fill:var(--ink);text-anchor:start;dominant-baseline:central;paint-order:stroke;stroke:light-dark(#fbfbf9,#1c1c22);stroke-width:4px}
+.map .pin .vn.l{text-anchor:end}.map .pin .vn.c{text-anchor:middle}
+.map .rad{fill:none;stroke:var(--dot);stroke-width:1.5;stroke-dasharray:5 5}
+.crumb{position:absolute;top:12px;left:12px;display:flex;gap:6px}
+.crumb button,.crumb span{height:36px;padding:0 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;display:flex;align-items:center}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:10px 4px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.legend i.o{background:none;border:2px solid var(--mut)}
+.legend i.n{background:var(--dot)}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+.demo{font-size:12px;color:var(--mut);text-align:center;margin-top:24px}
+.gchips button{display:flex;align-items:center;gap:6px}
+.gchips b{width:8px;height:8px;border-radius:50%;display:inline-block}
+.gd{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.grp{display:flex;gap:4px;font-size:14px}
+.grp button{padding:4px 8px;border-radius:999px;color:var(--mut)}
+.grp button.on{color:var(--ink);background:var(--card);border:1px solid var(--line)}
+.fc .like{position:absolute;top:12px;right:12px;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.9);color:#0c0c0e;font-size:13px;font-weight:500}
+.fc.sm{flex-basis:58%}.fc.sm .art{height:120px}
+.addb{width:100%;height:56px;border-radius:999px;margin-top:12px;background:var(--ink);color:var(--bg);font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px}
+#bub{position:fixed;inset:0;z-index:31;background:var(--bg);display:none;flex-direction:column}
+#bub.on{display:flex}
+#bub .top{position:relative;z-index:2;padding:20px 20px 0;max-width:520px;width:100%;margin:0 auto}
+#bub h1{font-size:32px;font-weight:500;letter-spacing:-.04em;margin:6px 0 2px;line-height:1.05}
+#bub h1 i{font-style:normal;color:var(--dot)}
+#bub .sub{color:var(--mut);font-size:15px;margin:0}
+#field{position:relative;flex:1;max-width:520px;width:100%;margin:0 auto;overflow:hidden}
+.bb{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;padding:10px;color:#fff;font-weight:600;line-height:1.1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.2);animation:bob var(--t) ease-in-out infinite alternate,bin .45s cubic-bezier(.2,1.4,.4,1) both;transition:transform .3s,opacity .3s;box-shadow:inset 0 -8px 18px rgba(0,0,0,.15),inset 0 8px 14px rgba(255,255,255,.25)}
+.bb.pop{animation:none;transform:scale(1.35);opacity:0}
+@keyframes bob{to{translate:0 var(--y)}}
+@keyframes bin{from{scale:0}}
+#bub .bot{position:relative;z-index:2;padding:10px 20px 22px;max-width:520px;width:100%;margin:0 auto;display:grid;gap:10px}
+#picked{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:34px}
+#picked button{flex:none;height:34px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+/* Nothing-style dot theme */
+:root[data-skin=dot]{color-scheme:dark;--bg:#000;--ink:#f5f5f5;--mut:#8a8a90;--glass:#000;--card:#0f0f10;--line:#262628;--dot:#ff3b30}
+[data-skin=dot] body{background:#000 radial-gradient(circle,#1d1d20 1px,transparent 1.3px) 0 0/14px 14px}
+[data-skin=dot] .aura{display:none}
+[data-skin=dot] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+[data-skin=dot] .hero .n,[data-skin=dot] .ev .d b,[data-skin=dot] .stat b,[data-skin=dot] #ob h1,[data-skin=dot] .sheet .cov h3,[data-skin=dot] .fc .art span{font-family:Doto,monospace;font-weight:900;letter-spacing:0}
+[data-skin=dot] .hero .n{font-size:72px}
+[data-skin=dot] .hero .n i,[data-skin=dot] .logo i,[data-skin=dot] #ob h1 i{font-family:Geist,sans-serif;font-weight:600}
+[data-skin=dot] .logo{font-family:Doto,monospace;font-weight:900;letter-spacing:.02em;font-size:24px}
+[data-skin=dot] .hero .k,[data-skin=dot] h2,[data-skin=dot] .pill,[data-skin=dot] .ev .d small,[data-skin=dot] .stat small,[data-skin=dot] .fc .meta,[data-skin=dot] .legend,[data-skin=dot] .map .lbl{font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+[data-skin=dot] .map .lbl{font-size:16px}
+[data-skin=dot] .bb,[data-skin=dot] .fc .art,[data-skin=dot] .sheet .cov,[data-skin=dot] .av,[data-skin=dot] .push .ai,[data-skin=dot] .logo-s{background:#000 radial-gradient(circle,#4a4a4f 1.5px,transparent 1.8px) 0 0/9px 9px!important;border:1px solid #2e2e31}
+[data-skin=dot] .fc .art span,[data-skin=dot] .sheet .cov h3,[data-skin=dot] .bb{text-shadow:none;box-shadow:none}
+[data-skin=dot] .bb{font-family:"Geist Mono",monospace;font-weight:500;text-transform:uppercase;font-size:13px!important;border:1px solid #5a5a60}
+[data-skin=dot] .gd,[data-skin=dot] .gchips b{background:#f5f5f5!important}[data-skin=dot] .fc .like{background:#f5f5f5}
+[data-skin=dot] .sheet{background:#000;border-top:1px solid #262628}
+[data-skin=dot] .src i{background:none!important;border:1px solid #8a8a90;color:#c8c8cc}
+[data-skin=dot] .seg button.on,[data-skin=dot] nav.tabs button.on,[data-skin=dot] .chips button.on,[data-skin=dot] .cbtn:not(.ok),[data-skin=dot] .big.pri{background:#f5f5f5;color:#000}
+[data-skin=dot] .big.going,[data-skin=dot] .seg button.on{background:var(--dot);color:#fff}
+[data-skin=dot] .map{background:#000 radial-gradient(circle,#202024 1px,transparent 1.3px) 0 0/8px 8px}
+[data-skin=dot] .map .land{fill:#0f0f10;stroke:#3a3a3e}
+[data-skin=dot] .map .land.dim{fill:#070708}
+[data-skin=dot] .map svg [style*=stroke]{stroke:#2e2e31!important}
+[data-skin=dot] .map ellipse[style*=fill]{fill:#151517!important}
+[data-skin=dot] .map .pin text{font-family:Doto,monospace;font-weight:900;font-size:22px}
+[data-skin=dot] .map .pin .vn{font-family:"Geist Mono",monospace;font-weight:500;font-size:16px;stroke:#0f0f10}
+[data-skin=dot] .new{background:#000;border:1px solid #333;font-family:"Geist Mono",monospace;text-transform:uppercase;font-size:11px}
+[data-skin=dot] .push{background:#111;border:1px solid #2e2e31}
+[data-skin=dot] .sw.on{background:var(--dot)}[data-skin=dot] .sw.on:after{background:#fff}
+[data-skin=dot] .nt.unread{border-color:var(--dot)}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0}
+.themes button{border-radius:18px;border:1px solid var(--line);padding:10px;text-align:left;font-size:14px}
+.themes button.on{outline:2px solid var(--dot);outline-offset:1px}
+.themes i{display:block;height:46px;border-radius:12px;margin-bottom:8px;position:relative}
+.themes i:after{content:"7";position:absolute;left:10px;bottom:4px;font:600 22px Geist,sans-serif}
+.themes i.dt:after{font:900 24px Doto,monospace}
+@media(max-height:640px){.hero .n{font-size:48px}.fc .art{height:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="aura"></div>
+<div id="app">
+  <header>
+    <div class="logo">Soon<i>.</i></div>
+    <div style="display:flex;gap:8px">
+      <button class="hb" id="themeBtn" aria-label="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+      <button class="hb" id="pushBtn" aria-label="Показать пример уведомления"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><b></b></button>
+    </div>
+  </header>
+  <main>
+    <section class="view on" id="v-feed">
+      <div class="hero">
+        <div class="k" id="heroK">Концертов твоих артистов</div>
+        <div class="n" id="heroN">0<i>.</i></div>
+        <div class="s" id="heroS"></div>
+      </div>
+      <div class="seg" id="scope">
+        <button data-s="all" class="on">Все</button>
+        <button data-s="month">Этот месяц</button>
+        <button data-s="near">До 50 км</button>
+        <button data-s="saved">Сохранённые</button>
+      </div>
+      <div id="newBox"><h2>Новое за неделю</h2><div class="rail" id="rail"></div></div>
+      <h2 style="margin-top:28px"><span id="listT">Концерты</span><span class="grp" id="grp"><button data-g="date" class="on">По датам</button><button data-g="genre">По жанрам</button></span></h2>
+      <div id="months"></div>
+      <h2 style="margin-top:32px"><span>Тебе может понравиться</span></h2>
+      <div class="rail" id="likeRail"></div>
+      <div class="demo" id="demoNote">Демо: артисты настоящие, концерты и даты вымышлены</div>
+    </section>
+
+    <section class="view" id="v-map">
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="mq" placeholder="Город, площадка или артист" aria-label="Поиск по карте"><button id="mqx" aria-label="Очистить" style="display:none;width:32px;height:32px;color:var(--mut)">×</button></div>
+      <div class="chips" id="mchips">
+        <button data-who="mine" class="on">Мои артисты</button><button data-who="all">Все концерты</button><i></i>
+        <button data-when="all" class="on">Любые даты</button><button data-when="3m">3 месяца</button><button data-when="summer">Лето</button>
+      </div>
+      <div class="chips gchips" id="mgen" style="margin-top:-4px"></div>
+      <div class="map" id="map"></div>
+      <div class="legend"><span><i></i>мои артисты</span><span><i class="o"></i>другие</span><span><i class="n"></i>новое</span></div>
+      <h2 id="mT"></h2>
+      <div class="list" id="mList"></div>
+    </section>
+
+    <section class="view" id="v-artists">
+      <div class="hero" style="padding-bottom:10px">
+        <div class="k">Слежу за артистами</div>
+        <div class="n" id="artN">0<i>.</i></div>
+      </div>
+      <div class="stat" id="srcStat"></div>
+      <div class="search" style="margin-top:14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Найти или добавить артиста" aria-label="Поиск артиста"></div>
+      <button class="addb" id="openBub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="15" r="4"/><circle cx="7" cy="19" r="2"/></svg>Добавить артистов пузырями</button>
+      <h2><span>По тому, сколько слушаешь</span></h2>
+      <div id="artList"></div>
+    </section>
+
+    <section class="view" id="v-inbox">
+      <div class="hero" style="padding-bottom:8px">
+        <div class="k">Уведомления</div>
+        <div class="n" id="inN">0<i>.</i></div>
+        <div class="s">новых с прошлого захода</div>
+      </div>
+      <div class="list" id="inList"></div>
+    </section>
+
+    <section class="view" id="v-me">
+      <h2 style="margin-top:8px">Музыкальные сервисы</h2>
+      <div class="card" id="svcCard"></div>
+      <h2>Где искать концерты</h2>
+      <div class="card" id="whereCard">
+        <div class="row" id="cityRowWrap"><div class="t">Город<small>Определён по геолокации</small></div><b>Мадрид</b></div>
+        <div class="row" id="countryRow"><div class="t">Страна<small>Все города Испании во вкладке «Испания»</small></div><b>Испания</b></div>
+        <div class="row" style="display:block;padding:12px 0"><div style="display:flex;justify-content:space-between"><span>Радиус «Рядом»</span><b id="radV">600 км</b></div><input type="range" id="rad" min="50" max="1500" step="50" value="600" aria-label="Радиус поиска"></div>
+      </div>
+      <h2>О чём сообщать</h2>
+      <div class="card" id="notifCard"></div>
+      <h2>Тема</h2>
+      <div class="themes" id="themes">
+        <button data-th="light"><i style="background:#f2f2ef;color:#0c0c0e;border:1px solid #e2e2de"></i>Светлая</button>
+        <button data-th="dark"><i style="background:#09090b;color:#f3f3f5;border:1px solid #222"></i>Тёмная</button>
+        <button data-th="dot"><i class="dt" style="background:#000 radial-gradient(circle,#4a4a4f 1.3px,transparent 1.6px) 0 0/7px 7px;color:#f5f5f5;border:1px solid #262628"></i>Точки</button>
+      </div>
+      <h2>Прочее</h2>
+      <div class="card">
+        <div class="row"><div class="t">Тихие часы<small>Без звука с 23:00 до 9:00</small></div><button class="sw on" data-k="quiet" aria-label="Тихие часы"></button></div>
+        <div class="row"><button style="width:100%;text-align:left;min-height:60px" id="reOb">Показать знакомство заново</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button data-v="feed" class="on" aria-label="Афиша"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a2.5 2.5 0 0 0 0-5z"/><path d="M14 5v14" stroke-dasharray="2 2.2"/></svg><span>Афиша</span></button>
+  <button data-v="map" aria-label="Карта"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Карта</span></button>
+  <button data-v="artists" aria-label="Артисты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="17" r="3"/><circle cx="18" cy="15" r="3"/><path d="M11 17V5l10-2v12"/></svg><span>Артисты</span></button>
+  <button data-v="inbox" aria-label="Уведомления"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span>Новое</span><i class="cnt" id="tabDot"></i></button>
+  <button data-v="me" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Я</span></button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Концерт"></div>
+<button class="push" id="push" aria-label="Открыть концерт"></button>
+<div class="toast" id="toast"></div>
+
+<div id="bub"><div class="aura"></div>
+  <div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><span class="sub" id="bubC">Выбрано 0</span><button class="hb" id="bubX" aria-label="Закрыть">×</button></div>
+  <h1>Кого ты слушаешь<i>?</i></h1><p class="sub">Нажимай на пузыри. Каждый выбор подсказывает новых похожих артистов.</p>
+  <div class="chips gchips" id="bgen" style="margin-bottom:0"></div></div>
+  <div id="field"></div>
+  <div class="bot"><div id="picked"></div>
+  <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" placeholder="Нет нужного? Напиши имя и Enter" aria-label="Добавить артиста по имени"></div>
+  <button class="big pri" id="bubOk">Готово</button></div>
+</div>
+<div id="ob"><div class="aura"></div><div class="in" id="obIn"></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const SP=NATIVE?Capacitor.Plugins.Soon:null;
+let TODAY=NATIVE?new Date():new Date(2026,11,20);
+let HOME={name:"Мадрид",lat:40.4168,lon:-3.7038},HOMEKEY="Мадрид";
+const MONG=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const MONF=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const WD=["вс","пн","вт","ср","чт","пт","сб"];
+const GR=[["#ff7a59","#b6a9ff"],["#5b9cf5","#a3e6cf"],["#c27ce8","#ffbf9e"],["#1a1a1e","#ff6a48"],["#45c9c4","#5b9cf5"],["#f5a05f","#f06f9c"],["#7f90f2","#2d2d35"],["#3fb87a","#eec04a"],["#ec6a6a","#9b84f0"],["#222","#7a7a85"]];
+const g=i=>`linear-gradient(135deg,${GR[i%GR.length][0]},${GR[i%GR.length][1]})`;
+const SRC={sp:"Spotify",yt:"YouTube Music",am:"Apple Music",lf:"Last.fm"};
+const GEN={rock:["Рок и инди","#5b9cf5"],el:["Электроника","#c27ce8"],hh:["Хип-хоп","#f5a05f"],pop:["Поп и латино","#f06f9c"],soul:["Соул и психоделия","#2fb3ae"],es:["Испанская сцена","#e0a922"],other:["Другое","#9a9aa2"]};
+const POOL={rock:["The Strokes","IDLES","Big Thief","Phoenix","Interpol","The Smile","Turnstile","Yard Act","Shame","Black Country, New Road","Bombay Bicycle Club","Mitski","Beach House","Parcels"],
+el:["Four Tet","Caribou","Floating Points","Moderat","Röyksopp","Disclosure","Overmono","Peggy Gou","Bicep","Daft Punk","Justice","Aphex Twin"],
+hh:["Kendrick Lamar","Tyler, The Creator","Loyle Carner","Kano","JPEGMAFIA","Denzel Curry","Doechii","Skepta","Earl Sweatshirt"],
+pop:["Bad Bunny","Dua Lipa","Charli xcx","Bad Gyal","Karol G","Billie Eilish","Lorde","Troye Sivan","Aitana"],
+soul:["Michael Kiwanuka","Cleo Sol","SAULT","Hiatus Kaiyote","Thee Sacred Souls","Leon Bridges","Thundercat","Men I Trust"],
+es:["Vetusta Morla","Love of Lesbian","Carolina Durante","Hinds","Rigoberta Bandini","Califato ¾","Ginebras","Zahara","Triángulo de Amor Bizarro","Natalia Lacunza"]};
+let ART=[
+ {n:"Rosalía",gn:"pop",s:["sp","am"],h:"412 прослушиваний за год",c:0},
+ {n:"Fontaines D.C.",gn:"rock",s:["sp","yt"],h:"в топе Spotify за полгода",c:1},
+ {n:"Arctic Monkeys",gn:"rock",s:["sp","yt","am"],h:"любимый артист во всех трёх сервисах",c:3},
+ {n:"Molchat Doma",gn:"rock",s:["yt"],h:"подписка на канал в YouTube Music",c:9},
+ {n:"Little Simz",gn:"hh",s:["sp"],h:"в топе Spotify за месяц",c:2},
+ {n:"Khruangbin",gn:"soul",s:["am"],h:"в медиатеке Apple Music, 38 песен",c:7},
+ {n:"Massive Attack",gn:"el",s:["sp","am"],h:"в медиатеке и в подписках",c:6},
+ {n:"Bonobo",gn:"el",s:["yt"],h:"часто в «Моём миксе» YouTube Music",c:4},
+ {n:"Viagra Boys",gn:"rock",s:["sp"],h:"подписка в Spotify",c:5},
+ {n:"Jamie xx",gn:"el",s:["sp","yt"],h:"в топе за год",c:8},
+ {n:"Tame Impala",gn:"soul",s:["am","sp"],h:"в медиатеке Apple Music",c:1},
+ {n:"Kae Tempest",gn:"hh",s:["yt"],h:"подписка на канал",c:2}
+];
+const A=n=>ART.find(a=>a.n===n)||OTH.find(a=>a.n===n);
+let EV=[
+ {id:1,a:"Fontaines D.C.",d:"2027-03-14T21:00",v:"La Riviera",c:"Мадрид",sc:"city",p:"от 42 €",new:1,pre:"Продажа с 23 дек, 10:00"},
+ {id:2,a:"Rosalía",d:"2027-06-05T21:30",v:"Riyadh Air Metropolitano",c:"Мадрид",sc:"city",p:"от 65 €",new:1,pre:"Предпродажа для фанатов 21 дек"},
+ {id:3,a:"Molchat Doma",d:"2027-02-08T20:30",v:"Sala But",c:"Мадрид",sc:"city",p:"от 28 €",low:1},
+ {id:4,a:"Little Simz",d:"2027-04-22T21:00",v:"Teatro Eslava",c:"Мадрид",sc:"city",p:"от 35 €"},
+ {id:5,a:"Khruangbin",d:"2027-05-11T21:00",v:"Movistar Arena",c:"Мадрид",sc:"city",p:"от 48 €"},
+ {id:6,a:"Arctic Monkeys",d:"2027-06-26T20:00",v:"Palau Sant Jordi",c:"Барселона",sc:"country",p:"от 70 €",new:1},
+ {id:7,a:"Massive Attack",d:"2027-07-09T22:00",v:"Mad Cool Festival",c:"Мадрид",sc:"city",p:"абонемент от 95 €"},
+ {id:8,a:"Bonobo",d:"2027-03-27T22:00",v:"Razzmatazz",c:"Барселона",sc:"country",p:"от 38 €"},
+ {id:9,a:"Jamie xx",d:"2027-06-04T23:00",v:"Primavera Sound",c:"Барселона",sc:"country",p:"абонемент"},
+ {id:10,a:"Viagra Boys",d:"2027-02-19T21:00",v:"Roig Arena",c:"Валенсия",sc:"country",p:"от 34 €"},
+ {id:11,a:"Tame Impala",d:"2027-07-16T21:30",v:"Altice Arena",c:"Лиссабон",sc:"all",p:"от 55 €"},
+ {id:12,a:"Kae Tempest",d:"2027-04-03T20:00",v:"Le Bikini",c:"Тулуза",sc:"all",p:"от 30 €"}
+];
+EV.push(
+ {id:20,a:"Fontaines D.C.",d:"2027-07-08T22:00",v:"BBK Live",c:"Бильбао",sc:"country",p:"абонемент от 89 €"},
+ {id:21,a:"Rosalía",d:"2027-06-12T21:30",v:"Estadio La Cartuja",c:"Севилья",sc:"country",p:"от 60 €"},
+ {id:30,a:"Wet Leg",d:"2027-03-06T21:00",v:"Palacio Vistalegre",c:"Мадрид",sc:"city",p:"от 39 €",other:1},
+ {id:31,a:"Kaytranada",d:"2027-05-20T22:00",v:"Movistar Arena",c:"Мадрид",sc:"city",p:"от 45 €",other:1},
+ {id:32,a:"Fred again..",d:"2027-04-10T22:00",v:"Palau Sant Jordi",c:"Барселона",sc:"country",p:"от 52 €",other:1},
+ {id:33,a:"Black Pumas",d:"2027-02-27T21:00",v:"Bilbao Arena",c:"Бильбао",sc:"country",p:"от 36 €",other:1},
+ {id:35,a:"Carolina Durante",d:"2027-04-17T21:00",v:"La Riviera",c:"Мадрид",sc:"city",p:"от 25 €",other:1},
+ {id:40,a:"Jamie xx",d:"2026-12-31T23:30",v:"IFEMA",c:"Мадрид",sc:"city",p:"от 45 €"},
+ {id:41,a:"Bonobo",d:"2026-12-28T22:00",v:"Matadero Madrid",c:"Мадрид",sc:"city",p:"от 32 €",low:1},
+ {id:34,a:"Nathy Peluso",d:"2027-03-19T21:30",v:"Cartuja Center",c:"Севилья",sc:"country",p:"от 32 €",other:1}
+);
+let OTH=[{n:"Wet Leg",gn:"rock",s:[],h:"похоже на Fontaines D.C. и Viagra Boys",c:5},{n:"Kaytranada",gn:"el",s:[],h:"похоже на Jamie xx и Little Simz",c:4},{n:"Fred again..",gn:"el",s:[],h:"похоже на Jamie xx и Bonobo",c:8},{n:"Black Pumas",gn:"soul",s:[],h:"похоже на Khruangbin",c:7},{n:"Nathy Peluso",gn:"pop",s:[],h:"похоже на Rosalía",c:0},{n:"Carolina Durante",gn:"es",s:[],h:"похоже на Viagra Boys и Fontaines D.C.",c:3}];
+const CITY={"Мадрид":[-3.70,40.42],"Барселона":[2.17,41.39],"Валенсия":[-0.38,39.47],"Лиссабон":[-9.14,38.72],"Тулуза":[1.44,43.60],"Бильбао":[-2.93,43.26],"Севилья":[-5.98,37.39]};
+const VEN={"La Riviera":[-3.7206,40.4139],"Sala But":[-3.7068,40.4260],"Teatro Eslava":[-3.7040,40.4171],"Movistar Arena":[-3.6722,40.4240],"Riyadh Air Metropolitano":[-3.612,40.4362],"Mad Cool Festival":[-3.703,40.338],"Palacio Vistalegre":[-3.738,40.385],"IFEMA":[-3.616,40.464],"Matadero Madrid":[-3.6975,40.392]};
+const INC={id:13,a:"Arctic Monkeys",d:"2027-06-29T21:00",v:"Riyadh Air Metropolitano",c:"Мадрид",sc:"city",p:"от 70 €",new:1,pre:"Продажа с 10 янв, 10:00"};
+let INB=[
+ {e:2,ic:"✦",t:"Rosalía — Мадрид, 5 июня",x:"Предпродажа для фанатов завтра в 10:00. Напомним за 15 минут.",ago:"2 ч назад",u:1},
+ {e:1,ic:"✦",t:"Анонс: Fontaines D.C. в La Riviera",x:"14 марта, Мадрид. Ты слушал их 96 раз за полгода.",ago:"вчера",u:1},
+ {e:6,ic:"✦",t:"Arctic Monkeys едут в Испанию",x:"26 июня, Барселона, Palau Sant Jordi.",ago:"3 дня назад",u:1},
+ {e:3,ic:"!",t:"Molchat Doma: осталось мало билетов",x:"Sala But, 8 февраля.",ago:"5 дней назад"},
+ {e:5,ic:"↻",t:"Khruangbin: продажа открыта",x:"Movistar Arena, 11 мая, от 48 €.",ago:"неделю назад"}
+];
+let st={scope:"all",genre:null,group:"date",saved:{},going:{},bell:{},svc:{sp:1,yt:1,am:1},nt:{ann:1,sale:1,pre:1,low:1,day:1,quiet:1},ob:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem("soon_demo_v1")||"{}"))}catch(e){}
+ART.forEach(a=>{if(!(a.n in st.bell))st.bell[a.n]=1});
+const save=()=>{try{localStorage.setItem("soon_demo_v1",JSON.stringify(st))}catch(e){}};
+const D=s=>new Date(s);
+const ini=n=>n.replace(/[^\p{L} ]/gu,"").split(" ").map(w=>w[0]).slice(0,2).join("");
+const srcHtml=s=>`<span class="src">${s.map(k=>`<i class="${k}" title="${SRC[k]}">${({sp:"S",yt:"▶",am:"♪",lf:"fm"})[k]}</i>`).join("")}</span>`;
+const plural=(n,f)=>f[(n%10==1&&n%100!=11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
+const inScope=e=>st.scope=="saved"?(st.saved[e.id]||st.going[e.id]):(!e.other&&(st.scope=="all"||(st.scope=="near"?e.sc=="city":D(e.d)<new Date(TODAY.getFullYear(),TODAY.getMonth()+1,1))));
+const gOf=e=>(A(e.a)||{}).gn||"other",inGen=e=>!st.genre||gOf(e)===st.genre;
+const gchips=()=>`<button data-gen="" class="${st.genre?"":"on"}">Все жанры</button>`+Object.keys(GEN).map(k=>`<button data-gen="${k}" class="${st.genre==k?"on":""}"><b style="background:${GEN[k][1]}"></b>${GEN[k][0]}</button>`).join("");
+function follow(n,why){if(ART.some(a=>a.n===n))return;if(NATIVE)nativeFollow(n);const o=OTH.find(a=>a.n===n);const gn=o?o.gn:Object.keys(POOL).find(k=>POOL[k].includes(n))||"rock";ART.unshift({n,gn,s:[],h:why||"добавлен вручную",c:Math.abs([...n].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%10});EV.forEach(e=>{if(e.a===n)e.other=0});st.bell[n]=1;st.added=st.added||[];if(!st.added.some(x=>x[0]===n))st.added.push([n,gn]);save()}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2000)}
+
+function feed(){
+  const list=EV.filter(e=>inScope(e)).sort((a,b)=>D(a.d)-D(b.d));
+  const n=list.length;
+  $("#heroN").innerHTML=n+"<i>.</i>";
+  $("#heroK").textContent=st.scope=="saved"?plural(n,["Сохранённый концерт","Сохранённых концерта","Сохранённых концертов"]):plural(n,["Концерт твоих артистов","Концерта твоих артистов","Концертов твоих артистов"]);
+  $("#heroS").textContent=({all:NATIVE?"в радиусе "+$("#rad").value+" км от "+HOME.name:"в Испании и рядом",month:"до конца "+MONG[TODAY.getMonth()],near:"в радиусе 50 км от "+(HOME.name=="Мадрид"?"Мадрида":HOME.name),saved:"ты отметил «Сохранить» или «Иду»"})[st.scope];
+  $("#grp").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.g==st.group));
+  $("#listT").textContent=({all:"Все концерты",month:"В этом месяце",near:"До 50 км",saved:"Сохранённые"})[st.scope];
+  const nw=EV.filter(e=>e.new&&!e.other).sort((a,b)=>b.id-a.id);
+  $("#newBox").style.display=nw.length&&st.scope!="saved"?"":"none";
+  const lk=EV.filter(e=>e.other).sort((a,b)=>D(a.d)-D(b.d));
+  $("#likeRail").innerHTML=lk.map(e=>{const a=A(e.a),d=D(e.d);return `<div class="fc sm" style="position:relative"><button data-e="${e.id}" style="display:block;width:100%;text-align:left"><div class="art" style="background:${g(a.c)}"><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(a.h)}</div></button><button class="like" data-follow="${esc(e.a)}">+ Следить</button></div>`}).join("")||`<div class="empty" style="padding:10px 20px">Подписался на всех, кого мы советовали.</div>`;
+  $("#likeRail").previousElementSibling.style.display=lk.length?"":"none";$("#likeRail").style.display=lk.length?"":"none";
+  $("#rail").innerHTML=nw.map(e=>{const a=A(e.a),d=D(e.d);return `<button class="fc" data-e="${e.id}"><div class="art" style="background:${g(a.c)}"><em class="new">Новое</em><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(e.v)}</div></button>`}).join("");
+  const by={};
+  if(st.group=="genre"){list.forEach(e=>(by[gOf(e)]=by[gOf(e)]||[]).push(e));
+    $("#months").innerHTML=Object.keys(GEN).filter(k=>by[k]).map(k=>`<h2><span><i class="gd" style="background:${GEN[k][1]}"></i>${GEN[k][0]}</span><span>${by[k].length}</span></h2><div class="list">${by[k].map(row).join("")}</div>`).join("")}
+  else{list.forEach(e=>{const d=D(e.d),k=d.getFullYear()*12+d.getMonth();(by[k]=by[k]||[]).push(e)});
+    $("#months").innerHTML=Object.keys(by).map(k=>{const m=k%12;return `<h2><span>${MONF[m]}</span><span>${by[k].length}</span></h2><div class="list">${by[k].map(row).join("")}</div>`}).join("")}
+  if(!list.length)$("#months").innerHTML=`<div class="empty">${st.scope=="saved"?"Сохраняй концерты кнопкой ♡, они появятся здесь.":"Пока ничего. Как только появится анонс, пришлём уведомление."}</div>`;
+}
+function row(e){const a=A(e.a)||{s:[],gn:"other",c:0,h:""},d=D(e.d);
+  const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">Похоже на твоих</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
+  return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${srcHtml(a.s)}</div></button>`}
+
+function artists(){
+  const q=$("#q").value.trim().toLowerCase();
+  const raw=$("#q").value.trim(),on=NATIVE?[...ART].sort((a,b)=>b.plays-a.plays):ART.filter(a=>!a.s.length||a.s.some(s=>st.svc[s]));
+  $("#artN").innerHTML=(NATIVE?on.length:on.length*11+4)+"<i>.</i>";
+  $("#srcStat").innerHTML=NATIVE?[[ART.filter(a=>a.s.includes("lf")).length,"из Last.fm"],[ART.filter(a=>!a.plays).length,"вручную"],[new Set(EV.filter(e=>!e.other).map(e=>e.a)).size,"с концертами"]].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join(""):Object.keys(SRC).filter(k=>k!="lf").map(k=>{const c=ART.filter(a=>a.s.includes(k)).length*13+(k=="sp"?11:k=="yt"?5:2);return `<div><b>${st.svc[k]?c:"—"}</b><small>${SRC[k]}</small></div>`}).join("");
+  const l=on.filter(a=>a.n.toLowerCase().includes(q));
+  $("#artList").innerHTML=l.map(a=>{const c=EV.filter(e=>e.a===a.n).length;return `<div class="ar"><div class="av" style="background:${g(a.c)}">${esc(ini(a.n))}</div><div class="t"><b>${esc(a.n)}</b><small>${c?c+" "+plural(c,["концерт","концерта","концертов"])+" · ":""}${esc(a.h)}</small></div>${srcHtml(a.s)}<button class="bell ${st.bell[a.n]?"on":""}" data-b="${esc(a.n)}" aria-label="Уведомления об артисте ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="${st.bell[a.n]?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none"/></svg></button></div>`}).join("")
+   +(q&&!l.length?`<div class="empty">«${esc(raw)}» нет среди твоих артистов.<br><button class="cbtn" style="margin-top:12px" id="addA">Следить за «${esc(raw)}»</button></div>`:"");
+}
+function inbox(){
+  const u=INB.filter(i=>i.u).length;
+  $("#inN").innerHTML=u+"<i>.</i>";$("#tabDot").style.display=u?"":"none";
+  $("#inList").innerHTML=(INB.length?"":`<div class="empty">Здесь появятся анонсы новых концертов.</div>`)+INB.map(i=>`<button class="nt ${i.u?"unread":""}" data-e="${i.e}"><div class="ic">${i.ic}</div><div><b>${esc(i.t)}</b><p>${esc(i.x)}</p><p style="font-size:12px;margin-top:6px">${esc(i.ts?ago(i.ts):i.ago)}</p></div></button>`).join("");
+}
+const SVCL={sp:["#1db954","S"],yt:["#ff0033","▶"],am:["#fa2d48","♪"],lf:["#d51007","fm"]};
+function ago(ts){const m=(Date.now()-ts)/60000;return m<2?"только что":m<60?Math.round(m)+" мин назад":m<1440?Math.round(m/60)+" ч назад":m<2880?"вчера":Math.round(m/1440)+" дн назад"}
+function me(){
+  $("#svcCard").innerHTML=Object.keys(SRC).map(k=>`<div class="row"><div class="logo-s" style="background:${SVCL[k][0]}">${SVCL[k][1]}</div><div class="t">${SRC[k]}<small>${st.svc[k]?"Синхронизировано сегодня в 9:12":"Не подключено"}</small></div><button class="cbtn ${st.svc[k]?"ok":""}" data-svc="${k}">${st.svc[k]?"Отключить":"Подключить"}</button></div>`).join("");
+  const N=[["ann","Анонс нового концерта","Как только дата появилась в продаже"],["pre","Предпродажа","Для фанатов и по коду"],["sale","Старт продаж","За 15 минут до открытия"],["low","Мало билетов","Только для концертов, на которые хочешь"],["day","Накануне концерта","Если отметил «Иду»"]];
+  $("#notifCard").innerHTML=N.map(([k,t,s])=>`<div class="row"><div class="t">${t}<small>${s}</small></div><button class="sw ${st.nt[k]?"on":""}" data-k="${k}" aria-label="${t}"></button></div>`).join("");
+}
+let mp={who:"mine",when:"all",city:null,zoom:null};
+const NOW=new Date(2026,11,20);
+function mEvents(){
+  const q=$("#mq").value.trim().toLowerCase();
+  $("#mgen").innerHTML=gchips();
+  return EV.filter(e=>inGen(e)&&(mp.who=="all"||!e.other)&&(mp.when=="all"||(mp.when=="3m"?D(e.d)<new Date(TODAY.getFullYear(),TODAY.getMonth()+3,TODAY.getDate()):[5,6,7].includes(D(e.d).getMonth())))&&(!q||[e.a,e.v,e.c].some(x=>x.toLowerCase().includes(q)))).sort((a,b)=>D(a.d)-D(b.d));
+}
+const PS=(lo,la)=>[(lo+10)*40,(44.8-la)*52],PM=(lo,la)=>[286+(lo-(HOMEKEY=="Мадрид"&&!NATIVE?-3.69:HOME.lon))*2600,204+((HOMEKEY=="Мадрид"&&!NATIVE?40.42:HOME.lat)-la)*3400];
+const poly=(pts,P)=>"M"+pts.map(([a,b])=>P(a,b).map(v=>v.toFixed(1)).join(",")).join("L")+"Z";
+const IBERIA=[[-9.3,43.2],[-8,43.75],[-5.8,43.6],[-3.8,43.5],[-1.8,43.4],[-1.4,43],[.7,42.8],[3.2,42.4],[3.2,41.9],[2.2,41.3],[.9,41],[.2,40.2],[-.3,39.5],[.2,38.8],[-.5,38.3],[-.8,37.6],[-1.6,37],[-2.2,36.7],[-4.4,36.7],[-5.6,36],[-6.3,36.5],[-7.4,37.2],[-8.9,37],[-8.8,38.4],[-9.5,38.75],[-8.9,40.2],[-8.7,41.9],[-9.3,42.9]];
+const PORT=[[-7.4,37.2],[-7.5,38.2],[-7,39],[-7.5,39.7],[-6.9,40.3],[-6.8,41],[-6.2,41.6],[-7.2,41.9],[-8.2,42.1],[-8.7,41.9],[-8.9,40.2],[-9.5,38.75],[-8.8,38.4],[-8.9,37]];
+const FRANCE=[[-1.8,43.4],[-1.25,44.9],[5.6,44.9],[5.6,43.2],[4.5,43.4],[3.1,43.1],[3.2,42.4],[.7,42.8],[-1.4,43]];
+const MAJ=[[2.35,39.55],[2.7,39.95],[3.2,39.95],[3.45,39.7],[3.1,39.3],[2.7,39.4]];
+function pinSvg(x,y,evs,label,key,left){
+  const mine=evs.some(e=>!e.other),nw=evs.some(e=>e.new&&!e.other),r=evs.length>1?26:22,sel=mp.city===key;
+  return `<g class="pin ${mine?"":"oth"} ${sel?"sel":""}" data-pin="${esc(key)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" role="button" tabindex="0" aria-label="${esc(label)}: ${evs.length}"><circle r="34" fill="transparent"/><circle class="b" r="${r}" ${st.genre?`style="fill:${GEN[st.genre][1]}"`:""}/><text>${evs.length}</text>${nw?`<circle class="nw" cx="${r-4}" cy="${4-r}" r="8"/>`:""}${label?`<text class="vn ${left=="t"||left=="b"?"c":left?"l":""}" x="${left=="t"||left=="b"?0:left?-r-8:r+8}" y="${left=="t"?-r-16:left=="b"?r+18:0}">${esc(label)}</text>`:""}</g>`;
+}
+function mapView(){
+  const evs=mEvents(),M=$("#map");let svg="",list=evs,title;
+  if(!mp.zoom){
+    const by={};evs.forEach(e=>(by[e.c]=by[e.c]||[]).push(e));
+    const [mx,my]=PS(HOME.lon,HOME.lat),rr=$("#rad").value/111*52;
+    svg=`<svg viewBox="0 0 620 468" aria-label="Карта Испании с концертами"><path class="land dim" d="${poly(FRANCE,PS)}"/><path class="land" d="${poly(IBERIA,PS)}"/><path class="land dim" d="${poly(PORT,PS)}"/><path class="land" d="${poly(MAJ,PS)}"/>
+    <text class="lbl" x="${PS(-4.6,39.3)[0]}" y="${PS(-4.6,39.3)[1]}">Испания</text><text class="lbl" x="${PS(-8.6,40.6)[0]}" y="${PS(-8.6,40.6)[1]}">Португалия</text><text class="lbl" x="${PS(1.6,44.5)[0]}" y="${PS(1.6,44.5)[1]}">Франция</text>
+    <circle class="rad" cx="${mx}" cy="${my}" r="${rr.toFixed(1)}"/>
+    ${Object.keys(by).filter(c=>CITY[c]).map(c=>{const [x,y]=PS(...CITY[c]);return pinSvg(x,y,by[c],c,c,c=="Севилья")}).join("")}</svg>`;
+    if(mp.city&&by[mp.city]){list=by[mp.city];title=`${mp.city} · ${list.length}`}else{mp.city=null;title=`На карте · ${evs.length}`}
+    M.innerHTML=svg+`<div class="crumb"><span>Испания и рядом</span></div>`;
+  }else{
+    const ev=evs.filter(e=>e.sc=="city"),by={},MAD=HOME.name=="Мадрид";ev.forEach(e=>(by[e.v]=by[e.v]||[]).push(e));
+    const [cx,cy]=PM(-3.69,40.42);
+    const riv=[[-3.73,40.47],[-3.72,40.41],[-3.70,40.38],[-3.66,40.34],[-3.62,40.31]].map(p=>PM(...p).join(",")).join(" ");
+    svg=`<svg viewBox="0 0 624 578" aria-label="Карта города с площадками"><rect width="624" height="578" class="land"/>
+    ${MAD?`<ellipse cx="${cx}" cy="${cy}" rx="234" ry="255" fill="none" style="stroke:var(--line)" stroke-width="6"/><ellipse cx="${cx}" cy="${cy}" rx="117" ry="136" fill="none" style="stroke:light-dark(#e6e1d6,#2a2a31)" stroke-width="8"/>
+    <polyline points="${riv}" fill="none" style="stroke:light-dark(#b9d3df,#1f3440)" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="${PM(-3.683,40.415)[0]}" cy="${PM(-3.683,40.415)[1]}" rx="18" ry="22" style="fill:light-dark(#cfe8d6,#16301f)"/><ellipse cx="${PM(-3.735,40.42)[0]}" cy="${PM(-3.735,40.42)[1]}" rx="40" ry="30" style="fill:light-dark(#cfe8d6,#16301f)"/>
+    <text class="lbl" x="470" y="560">M-40</text><text class="lbl" x="${cx+90}" y="${cy+130}">M-30</text>`:`<circle cx="${PM(HOME.lon,HOME.lat)[0]}" cy="${PM(HOME.lon,HOME.lat)[1]}" r="10" style="fill:var(--mut)"/>`}
+    ${Object.keys(by).filter(v=>VEN[v]).map(v=>{const [x,y]=PM(...VEN[v]);return pinSvg(x,y,by[v],v,v,({"La Riviera":1,"Riyadh Air Metropolitano":"t","Teatro Eslava":"b","Sala But":"t"})[v]||0)}).join("")}</svg>`;
+    if(mp.city&&by[mp.city]){list=by[mp.city];title=`${mp.city} · ${list.length}`}else{mp.city=null;list=ev;title=`${HOME.name} и рядом · ${ev.length}`}
+    M.innerHTML=svg+`<div class="crumb"><button id="mBack">‹ Испания</button><span>${esc(HOME.name)}</span></div>`;
+  }
+  $("#mT").innerHTML=`<span>${esc(title)}</span>${mp.city?`<button id="mAll" style="color:var(--mut);font-size:15px">Все</button>`:""}`;
+  $("#mList").innerHTML=list.map(row).join("")||`<div class="empty">Ничего не нашли. Попробуй «Все концерты» или другие даты.</div>`;
+  $("#mqx").style.display=$("#mq").value?"":"none";
+}
+function all(){feed();artists();inbox();me();mapView()}
+
+function open(id){
+  const e=EV.find(x=>x.id==id);if(!e)return;const a=A(e.a)||{s:[],c:0,h:"",gn:"other"},d=D(e.d);
+  if(NATIVE)markRead(id);
+  INB.forEach(i=>{if(i.e==id)i.u=0});inbox();
+  $("#sheet").innerHTML=`<div class="cov" style="background:${g(a.c)}"><i class="grab"></i><button class="x" id="close" aria-label="Закрыть">×</button><h3>${esc(e.a)}</h3></div>
+  <div class="sb"><dl class="kv"><dt>Когда</dt><dd>${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}${e.noTime?"":", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}${e.resched?" · перенесён":""}</dd><dt>Где</dt><dd>${esc(e.v)}, ${esc(e.c)}</dd><dt>Билеты</dt><dd>${esc(e.p)}${e.low?" · <span style='color:var(--dot)'>осталось мало</span>":""}</dd>${e.pre?`<dt>Продажа</dt><dd>${esc(e.pre)}</dd>`:""}</dl>
+  <div class="why">Почему ты это видишь: <b>${esc(a.h)}</b>${a.s.length?" · "+a.s.map(s=>SRC[s]).join(", "):""}</div>
+  <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}</div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
+  $("#close").onclick=close;
+  $("#go").onclick=()=>{st.going[id]=!st.going[id];save();open(id);feed();mapView();toast(st.going[id]?"Напомним накануне":"Убрали из планов")};
+  $("#tix").onclick=()=>NATIVE&&e.url?Capacitor.Plugins.Browser.open({url:e.url}):toast("В демо билеты не продаются");
+  $("#cal").onclick=()=>NATIVE?SP.addToCalendar({title:e.a+" — "+e.v,start:D(e.d).getTime(),location:[e.v,e.addr,e.c].filter(Boolean).join(", "),url:e.url||""}).catch(()=>toast("Нет приложения календаря")):toast("Добавили в календарь");
+  const r=$("#rem");if(r)r.onclick=()=>NATIVE?SP.addToCalendar({title:"Продажа билетов: "+e.a,start:e.saleTs||D(e.d).getTime(),location:e.url||"",url:e.url||""}).catch(()=>{}):toast("Напомним за 15 минут");
+  $("#sv").onclick=()=>{st.saved[id]=!st.saved[id];save();open(id);feed();mapView();toast(st.saved[id]?"Сохранили":"Убрали из сохранённых")};
+  const sh=$("#shr");if(sh)sh.onclick=()=>NATIVE?Capacitor.Plugins.Share.share({title:e.a,text:`${e.a} — ${e.v}, ${e.c}, ${d.getDate()} ${MONG[d.getMonth()]}. Пойдём?`,url:e.url||undefined}).catch(()=>{}):toast("Ссылка на концерт скопирована");
+  const fl=$("#fl");if(fl)fl.onclick=()=>{follow(e.a,"добавлен из рекомендаций");all();open(id);toast("Следим за «"+e.a+"»")};
+}
+function close(){$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
+
+function push(e,title,text){
+  const p=$("#push");
+  p.innerHTML=`<div class="ai">${ICON}</div><div><small>Soon. · сейчас</small><b>${esc(title)}</b><p>${esc(text)}</p></div>`;
+  p.dataset.e=e.id;p.classList.add("on");clearTimeout(push.t);push.t=setTimeout(()=>p.classList.remove("on"),5200);
+}
+/* bubbles */
+let bg="",bPicked=[],bShown=[];
+const bAll=()=>Object.keys(POOL).flatMap(k=>POOL[k].map(n=>[n,k]));
+function bNext(gen){const have=new Set([...ART.map(a=>a.n),...bPicked.map(x=>x[0]),...bShown]);const c=(gen?POOL[gen].map(n=>[n,gen]):bAll()).filter(([n])=>!have.has(n));return c.length?c[Math.random()*c.length|0]:null}
+function bPlace(n,k){
+  const F=$("#field"),W=F.clientWidth,H=F.clientHeight,sz=Math.round(Math.min(W/3.4,128)*(0.72+Math.random()*.32)),ex=[...F.children].map(x=>[x.offsetLeft+x.offsetWidth/2,x.offsetTop+x.offsetHeight/2,x.offsetWidth/2]);
+  for(let t=0;t<300;t++){const x=sz/2+6+Math.random()*(W-sz-12),y=sz/2+6+Math.random()*(H-sz-12);if(ex.every(([a,b,r])=>Math.hypot(a-x,b-y)>r+sz/2+4)){
+    const el=document.createElement("button");el.className="bb";el.textContent=n;el.dataset.n=n;el.dataset.k=k;
+    Object.assign(el.style,{left:(x-sz/2)+"px",top:(y-sz/2)+"px",width:sz+"px",height:sz+"px",fontSize:Math.max(12,Math.min(17,sz/7))+"px",background:`radial-gradient(circle at 30% 25%,${GEN[k][1]}dd,${GEN[k][1]} 60%,color-mix(in srgb,${GEN[k][1]} 70%,#000))`});
+    el.style.setProperty("--t",(2.6+Math.random()*2)+"s");el.style.setProperty("--y",(Math.random()>.5?"":"-")+(4+Math.random()*6|0)+"px");
+    F.appendChild(el);bShown.push(n);return true}}
+  return false}
+function bFill(){const F=$("#field");F.innerHTML="";bShown=[];let tries=0;while(tries++<40){const c=bNext(bg);if(!c||!bPlace(...c))break}}
+function bUI(){$("#bgen").innerHTML=`<button data-gen="" class="${bg?"":"on"}">Все</button>`+Object.keys(GEN).map(k=>`<button data-gen="${k}" class="${bg==k?"on":""}"><b style="background:${GEN[k][1]}"></b>${GEN[k][0]}</button>`).join("");
+  $("#picked").innerHTML=bPicked.map(([n])=>`<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join("")||`<span class="sub" style="font-size:14px;align-self:center">Выбранные появятся здесь</span>`;
+  $("#bubC").textContent="Выбрано "+bPicked.length;$("#bubOk").textContent=bPicked.length?"Готово · +"+bPicked.length:"Готово"}
+function openBub(){bPicked=[];$("#bub").classList.add("on");bUI();requestAnimationFrame(bFill)}
+function closeBub(){bPicked.forEach(([n])=>follow(n,"добавлен вручную"));if(NATIVE&&bPicked.length)nativeSync(true);$("#bub").classList.remove("on");all();if(bPicked.length)toast("Добавили "+bPicked.length+" "+plural(bPicked.length,["артиста","артистов","артистов"]));bPicked=[]}
+$("#bub").addEventListener("click",e=>{
+  const b=e.target.closest(".bb");
+  if(b){if(b.classList.contains("pop"))return;b.classList.add("pop");bPicked.push([b.dataset.n,b.dataset.k]);bUI();const k=b.dataset.k;
+    setTimeout(()=>{b.remove();bShown=bShown.filter(n=>n!==b.dataset.n);for(let i=0;i<2;i++){const c=bNext(bg||k);if(c)bPlace(...c)}},300);return}
+  const gn=e.target.closest("[data-gen]");if(gn){bg=gn.dataset.gen;bUI();bFill();return}
+  const un=e.target.closest("[data-un]");if(un){bPicked=bPicked.filter(x=>x[0]!==un.dataset.un);bUI();return}
+  if(e.target.closest("#bubOk")||e.target.closest("#bubX"))closeBub();
+});
+$("#bq").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.value.trim()){const n=e.target.value.trim();bPicked.push([n,Object.keys(POOL).find(k=>POOL[k].includes(n))||bg||"rock"]);e.target.value="";bUI();toast("Добавили «"+n+"»")}});
+const ICON=`<svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2.2a2.8 2.8 0 0 0 0 5.6V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.2a2.8 2.8 0 0 0 0-5.6z" fill="#f5f5f5"/><circle cx="20.5" cy="5.5" r="3.2" fill="#ff5a36" stroke="#000" stroke-width="1.4"/></svg>`;
+function arrive(){
+  if(EV.some(e=>e.id===INC.id))return push(INC,"Arctic Monkeys — второй концерт!","29 июня, Мадрид. Продажа с 10 января.");
+  EV.push(INC);INB.unshift({e:INC.id,ic:"✦",t:"Arctic Monkeys — Мадрид, 29 июня",x:"Добавили второй концерт в Riyadh Air Metropolitano.",ago:"только что",u:1});
+  all();push(INC,"Arctic Monkeys в Мадриде","29 июня, Riyadh Air Metropolitano. Продажа с 10 января, 10:00.");
+}
+
+function show(v){$$(".view").forEach(x=>x.classList.toggle("on",x.id=="v-"+v));$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));$("main").scrollTop=0;try{history.replaceState(null,"","#"+v)}catch(e){}}
+
+/* onboarding */
+let obStep=0,obSvc={sp:0,yt:0,am:0};
+function ob(){
+  const I=$("#obIn");
+  const dots=`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=obStep?"on":""}"></i>`).join("")}</div>`;
+  if(obStep==0)I.innerHTML=`${dots}<h1>Больше не пропускай концерты<i>.</i></h1><p class="lead">Подключи музыку, которую слушаешь. Мы сами найдём твоих артистов и пришлём уведомление, как только они объявят концерт рядом с тобой.</p>
+   <div class="card">${Object.keys(SRC).map(k=>`<div class="row"><div class="logo-s" style="background:${SVCL[k][0]}">${SVCL[k][1]}</div><div class="t">${SRC[k]}<small>${obSvc[k]?({sp:"57 артистов",yt:"44 артиста",am:"28 артистов"})[k]:({sp:"Топ и подписки",yt:"Подписки и лайки",am:"Медиатека и история"})[k]}</small></div><button class="cbtn ${obSvc[k]?"ok":""}" data-ob="${k}">${obSvc[k]?"Готово ✓":"Подключить"}</button></div>`).join("")}</div>
+   <p class="lead" style="font-size:14px;margin-top:6px">Мы только читаем список артистов. Ничего не публикуем и не меняем в твоих плейлистах.</p>
+   <div class="foot"><button class="big pri" id="obNext" ${Object.values(obSvc).some(Boolean)?"":"disabled style='opacity:.4'"}>Дальше</button><button class="big" id="obSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
+  if(obStep==1)I.innerHTML=`${dots}<h1>Где ты живёшь<i>?</i></h1><p class="lead">Покажем концерты в твоём городе отдельно, а по стране и в радиусе — во второй вкладке.</p>
+   <div class="city"><div class="av" style="background:${g(0)}">📍</div><div style="flex:1"><b>Мадрид</b><small>Испания · по геолокации</small></div><button class="cbtn ok">Изменить</button></div>
+   <div class="foot"><button class="big pri" id="obNext">Да, это я</button></div>`;
+  if(obStep==2){I.innerHTML=`${dots}<h1>Нашли 116 артистов<i>.</i></h1><p class="lead">У 9 из них уже есть концерты в Испании в ближайшие полгода. Разрешишь уведомления, чтобы не пропустить новые?</p>
+   <div class="list">${EV.slice(0,3).map(row).join("")}</div>
+   <div class="foot"><button class="big pri" id="obNext">Разрешить уведомления</button><button class="big" id="obSkip" style="background:none;border:0;color:var(--mut)">Не сейчас</button></div>`}
+}
+function finishOb(){st.ob=1;Object.assign(st.svc,obSvc.sp||obSvc.yt||obSvc.am?obSvc:st.svc);save();$("#ob").classList.remove("on");all();setTimeout(arrive,3500)}
+$("#ob").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ob){const k=b.dataset.ob;b.textContent="Подключаем…";setTimeout(()=>{obSvc[k]=1;ob()},700);return}
+  if(b.id=="obNext"){if(obStep<2){obStep++;ob()}else finishOb()}
+  if(b.id=="obSkip"){if(obStep==0){obStep=1;ob();openBub()}else finishOb()}
+});
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-e]");if(t&&!t.closest("#ob")){$("#push").classList.remove("on");open(t.dataset.e);return}
+  const tb=e.target.closest("#tabs button");if(tb)return show(tb.dataset.v);
+  const gb=e.target.closest("[data-gen]");if(gb&&!gb.closest("#bub")){st.genre=gb.dataset.gen||null;save();feed();mapView();return}
+  const gr=e.target.closest("#grp button");if(gr){st.group=gr.dataset.g;save();feed();return}
+  const fw=e.target.closest("[data-follow]");if(fw){follow(fw.dataset.follow,"добавлен из рекомендаций");all();toast("Следим за «"+fw.dataset.follow+"»");return}
+  const s=e.target.closest("#scope button");if(s){st.scope=s.dataset.s;$$("#scope button").forEach(x=>x.classList.toggle("on",x===s));save();feed();return}
+  const b=e.target.closest("[data-b]");if(b){st.bell[b.dataset.b]=!st.bell[b.dataset.b];save();artists();if(NATIVE)SP.setSettings({muted:Object.keys(st.bell).filter(n=>!st.bell[n])});toast(st.bell[b.dataset.b]?"Пришлём, когда будет концерт":"Уведомления выключены");return}
+  const sv=e.target.closest("[data-svc]");if(sv){const k=sv.dataset.svc;st.svc[k]=st.svc[k]?0:1;save();all();toast(st.svc[k]?SRC[k]+" подключён":SRC[k]+" отключён");return}
+  const k=e.target.closest(".sw");if(k){st.nt[k.dataset.k]=!st.nt[k.dataset.k];k.classList.toggle("on",!!st.nt[k.dataset.k]);save();return}
+  const pn=e.target.closest("[data-pin]");if(pn){const k=pn.dataset.pin;if(!mp.zoom&&k==HOMEKEY){mp.zoom=HOMEKEY;mp.city=null}else mp.city=mp.city===k?null:k;mapView();return}
+  if(e.target.closest("#mBack")){mp.zoom=null;mp.city=null;mapView();return}
+  if(e.target.closest("#mAll")){mp.city=null;mapView();return}
+  if(e.target.closest("#mqx")){$("#mq").value="";mapView();return}
+  const mc=e.target.closest("#mchips button");if(mc){const k=mc.dataset.who?"who":"when";mp[k]=mc.dataset[k];$$(`#mchips [data-${k}]`).forEach(x=>x.classList.toggle("on",x===mc));mapView();return}
+  if(e.target.closest("#addA")){const n=$("#q").value.trim();follow(n);$("#q").value="";all();toast("Следим за «"+n+"»");return}
+});
+$("#scrim").onclick=close;
+$("#openBub").onclick=openBub;
+(st.added||[]).forEach(([n,gn])=>{if(!ART.some(a=>a.n===n)){ART.unshift({n,gn,s:[],h:"добавлен вручную",c:n.length%10});EV.forEach(e=>{if(e.a===n)e.other=0})}});
+$("#q").oninput=artists;
+$("#mq").oninput=()=>{const q=$("#mq").value.trim().toLowerCase(),c=Object.keys(CITY).find(c=>q.length>2&&c.toLowerCase().startsWith(q));if(c){if(c==HOMEKEY){mp.zoom=HOMEKEY;mp.city=null;$("#mq").value=""}else{mp.zoom=null;mp.city=c;$("#mq").value=""}}mapView()};
+$("#map").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.closest("[data-pin]"))e.target.closest("[data-pin]").dispatchEvent(new MouseEvent("click",{bubbles:true}))});
+$("#rad").oninput=e=>{$("#radV").textContent=e.target.value+" км";feed();mapView()};
+$("#pushBtn").onclick=()=>NATIVE?show("inbox"):arrive();
+$("#reOb").onclick=()=>{if(NATIVE)return nativeOb(0);obStep=0;obSvc={sp:0,yt:0,am:0};ob();$("#ob").classList.add("on")};
+function theme(t){const r=document.documentElement;st.theme=t;save();
+  if(t=="dot"){r.dataset.theme="dark";r.dataset.skin="dot"}else{delete r.dataset.skin;if(t)r.dataset.theme=t;else delete r.dataset.theme}
+  $$("#themes button").forEach(b=>b.classList.toggle("on",b.dataset.th==(t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))))}
+$("#themeBtn").onclick=()=>{const cur=st.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),n={light:"dark",dark:"dot",dot:"light"}[cur];theme(n);toast({light:"Светлая тема",dark:"Тёмная тема",dot:"Тема «Точки»"}[n])};
+$("#themes").onclick=e=>{const b=e.target.closest("[data-th]");if(b)theme(b.dataset.th)};
+theme(st.theme);
+addEventListener("keydown",e=>{if(e.key=="Escape")close()});
+
+/* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
+const CITIES=[["Мадрид",40.4168,-3.7038],["Барселона",41.3874,2.1686],["Валенсия",39.4699,-0.3763],["Севилья",37.3891,-5.9845],["Бильбао",43.263,-2.935],["Малага",36.7213,-4.4214],["Сарагоса",41.6488,-0.8891],["Аликанте",38.3452,-0.481],["Пальма",39.5696,2.6502],["Лиссабон",38.7223,-9.1393],["Порту",41.1579,-8.6291]];
+let S={};
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const hashC=n=>Math.abs([...n].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%10;
+function genreOf(tm){const t=(tm||"").toLowerCase();
+  if(/hip-hop|rap/.test(t))return"hh";if(/electronic|dance|techno|house/.test(t))return"el";if(/r&b|soul|funk|jazz|blues|reggae/.test(t))return"soul";
+  if(/latin|pop|flamenco/.test(t))return"pop";if(/rock|alternative|metal|punk|indie/.test(t))return"rock";return"other"}
+function fmtSale(iso){const d=new Date(iso);return isNaN(d)?"":`${d.getDate()} ${MON[d.getMonth()]}, ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
+function applyState(x){
+  S=x;TODAY=new Date();
+  HOME={name:x.city||"Мадрид",lat:+x.lat||40.4168,lon:+x.lon||-3.7038};
+  $("#rad").value=x.radius||600;$("#radV").textContent=$("#rad").value+" км";
+  const today=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
+  const conv=(e,other)=>{const lat=+e.lat,lon=+e.lon,dist=isFinite(lat)&&lat?km(HOME.lat,HOME.lon,lat,lon):9999;
+    const sale=e.presale&&new Date(e.presale)>TODAY?e.presale:e.sale&&new Date(e.sale)>TODAY?e.sale:null;
+    return {id:e.id,a:e.a,d:e.d,noTime:e.noTime,v:e.v||"",c:e.c||"",addr:e.addr,url:e.url,lat,lon,sc:dist<=50?"city":"all",
+      p:e.min?("от "+Math.round(e.min)+" "+(e.cur=="EUR"?"€":e.cur||"")):"билеты",
+      pre:sale?(sale===e.presale?"Предпродажа с ":"Продажа с ")+fmtSale(sale):"",saleTs:sale?new Date(sale).getTime():0,
+      new:!other&&e.fs&&Date.now()-e.fs<7*864e5?1:0,other:other?1:0,resched:e.resched,gn:genreOf(e.genre),like:e.like}};
+  EV=(x.events||[]).map(e=>conv(e,0)).concat((x.recs||[]).map(e=>conv(e,1))).filter(e=>D(e.d)>=today);
+  const gnBy={};EV.forEach(e=>{if(e.gn!="other"&&!gnBy[e.a])gnBy[e.a]=e.gn});
+  const poolG=n=>Object.keys(POOL).find(k=>POOL[k].includes(n));
+  ART=(x.artists||[]).map(a=>({n:a.n,gn:gnBy[a.n]||poolG(a.n)||"other",s:/lf/.test(a.src)?["lf"]:[],plays:a.plays||0,
+    h:a.plays?`${a.plays} ${plural(a.plays,["прослушивание","прослушивания","прослушиваний"])} в Last.fm`:"добавлен вручную",c:hashC(a.n)}));
+  OTH=[];EV.filter(e=>e.other).forEach(e=>{if(!OTH.some(o=>o.n===e.a))OTH.push({n:e.a,gn:gnBy[e.a]||e.gn,s:[],h:"похоже на "+(e.like||"твоих артистов"),c:hashC(e.a)})});
+  const muted=new Set(x.muted||[]);st.bell={};ART.forEach(a=>st.bell[a.n]=!muted.has(a.n));
+  INB=(x.inbox||[]).map(i=>({...i}));
+  for(const k in CITY)delete CITY[k];for(const k in VEN)delete VEN[k];
+  EV.forEach(e=>{if(e.lat&&e.lon){if(!CITY[e.c])CITY[e.c]=[e.lon,e.lat];if(e.v&&!VEN[e.v])VEN[e.v]=[e.lon,e.lat]}});
+  HOMEKEY=Object.keys(CITY).find(c=>km(HOME.lat,HOME.lon,CITY[c][1],CITY[c][0])<=50)||"";
+  if(mp.zoom&&!HOMEKEY)mp.zoom=null;
+  all();status();
+  if(x.openEvent)setTimeout(()=>open(x.openEvent),300);
+}
+function status(){const el=$("#syncSt");if(!el)return;
+  el.textContent=S.syncing?(S.progress||"Обновляем…"):S.lastError?"Ошибка: "+S.lastError:S.lastSync?"Обновлено "+ago(S.lastSync):"Ещё не обновлялось"}
+let polling=0;
+async function nativeSync(quiet){
+  if(!S.tmKey){if(!quiet)toast("Сначала добавь ключ Ticketmaster");return}
+  S.syncing=true;status();if(!quiet)toast("Обновляем афишу…");
+  clearInterval(polling);polling=setInterval(async()=>{const x=await SP.getState();if(x.progress){S.progress=x.progress;status()}},700);
+  const x=await SP.syncNow();clearInterval(polling);
+  applyState(x);if(x.lastError)toast(x.lastError);else if(!quiet)toast("Готово: "+x.events.length+" "+plural(x.events.length,["концерт","концерта","концертов"]));
+}
+function nativeFollow(n){const m=new Set(S.manual||[]);m.add(n);S.manual=[...m];SP.setSettings({manual:S.manual})}
+function markRead(id){let ch=0;INB.forEach(i=>{if(i.e==id&&i.u){i.u=0;ch=1}});if(ch){SP.setSettings({inbox:INB});inbox()}}
+/* настройки */
+me=function(){
+  $("#svcCard").innerHTML=`
+   <div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${S.lfUser?esc(S.lfUser)+" · "+ART.filter(a=>a.s.includes("lf")).length+" артистов":"YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lfUser?"ok":""}" id="edLf">${S.lfUser?"Изменить":"Подключить"}</button></div>
+   <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Ключ добавлен":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey?"ok":""}" id="edTm">${S.tmKey?"Изменить":"Добавить"}</button></div>
+   <div class="row"><div class="t">Афиша<small id="syncSt"></small></div><button class="cbtn" id="syncBtn">Обновить</button></div>`;
+  status();
+  $("#cityRowWrap").style.display="block";$("#cityRowWrap").style.padding="12px 0 0";$("#cityRowWrap").innerHTML=`<div class="t" style="margin-bottom:10px">Город</div>`+cityRow();
+  $("#countryRow").style.display="none";$("#rad").closest(".row").querySelector("span").textContent="Радиус поиска";
+  $("#notifCard").innerHTML=`<div class="row"><div class="t">Анонс нового концерта<small>${S.notifGranted?"Как только концерт появился в продаже":"Уведомления выключены в Android"}</small></div>${S.notifGranted?`<button class="sw ${S.notify!==false?"on":""}" id="ntSw" aria-label="Анонсы"></button>`:`<button class="cbtn" id="ntAsk">Включить</button>`}</div>
+   <div class="row"><div class="t">Старт продаж<small>Кнопка «Напомнить о продаже» ставит его в календарь</small></div></div>`;
+};
+function cityRow(){const cur=HOME.name;return `<div class="chips" id="cityCh" style="flex-wrap:wrap;margin:0 0 12px;padding:0">${CITIES.map(([n])=>`<button data-city="${esc(n)}" class="${n==cur?"on":""}">${esc(n)}</button>`).join("")}</div>`}
+function keySheet(kind){
+  const lf=kind=="lf";
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">${lf?"Last.fm":"Ticketmaster"}</h3>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. Ключ бесплатный: last.fm/api/account/create. Поставь Pano Scrobbler, чтобы туда попадала музыка из YouTube Music и Spotify.":"Consumer Key из developer.ticketmaster.com → My Apps. Бесплатно, 5000 запросов в день."}</p>
+   ${lf?`<div class="search" style="margin-bottom:10px"><input id="kUser" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>`:""}
+   <div class="search" style="margin-bottom:16px"><input id="kKey" placeholder="Ключ API" value="${esc(lf?S.lfKey||"":S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="acts"><button class="big pri" id="kSave">Сохранить и обновить</button><button class="big" id="kOpen" style="grid-column:1/-1">Получить ключ</button></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#kOpen").onclick=()=>Capacitor.Plugins.Browser.open({url:lf?"https://www.last.fm/api/account/create":"https://developer-acct.ticketmaster.com/user/login"});
+  $("#kSave").onclick=async()=>{const v=$("#kKey").value.trim();const o=lf?{lfUser:$("#kUser").value.trim(),lfKey:v}:{tmKey:v};
+    S=await SP.setSettings(o);close();applyState(S);nativeSync()};
+}
+document.addEventListener("click",async e=>{
+  if(!NATIVE)return;
+  if(e.target.closest("#edLf"))return keySheet("lf");
+  if(e.target.closest("#edTm"))return keySheet("tm");
+  if(e.target.closest("#syncBtn"))return nativeSync();
+  if(e.target.closest("#ntSw")){S=await SP.setSettings({notify:S.notify===false});me();return}
+  if(e.target.closest("#ntAsk")){await SP.requestNotifications();S=await SP.getState();me();return}
+  if(e.target.closest("[data-k=quiet]")){SP.setSettings({quiet:!!st.nt.quiet});return}
+  const c=e.target.closest("[data-city]");if(c){const r=CITIES.find(x=>x[0]==c.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2]});applyState(S);if(!$("#ob").classList.contains("on"))nativeSync();else nativeOb(obN);return}
+});
+$("#rad").addEventListener("change",async e=>{if(!NATIVE)return;S=await SP.setSettings({radius:+e.target.value});nativeSync(true)});
+/* знакомство */
+let obN=0;
+function nativeOb(n){obN=n;$("#ob").classList.add("on");const I=$("#obIn");
+  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
+  if(n==0)I.innerHTML=`${dots}<h1>Больше не пропускай концерты<i>.</i></h1><p class="lead">Soon. смотрит, что ты слушаешь, и сам находит концерты этих артистов рядом с тобой. Новые анонсы приходят уведомлением.</p>
+   <div class="card"><div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>Сюда Pano Scrobbler пишет всё, что играет в YouTube Music и Spotify</small></div></div>
+   <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>Афиша концертов в Испании и рядом</small></div></div></div>
+   <div class="foot"><button class="big pri" id="o1">Начать</button></div>`;
+  if(n==1)I.innerHTML=`${dots}<h1>Last.fm<i>.</i></h1><p class="lead">Логин и бесплатный ключ API. Можно пропустить и добавить артистов вручную.</p>
+   <div class="search" style="margin-bottom:10px"><input id="oU" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>
+   <div class="search"><input id="oK" placeholder="Ключ API Last.fm" value="${esc(S.lfKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="foot"><button class="big pri" id="o2">Дальше</button><button class="big" id="oGet" data-url="https://www.last.fm/api/account/create" style="background:none;border:0;color:var(--mut)">Получить ключ</button><button class="big" id="oSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
+  if(n==2)I.innerHTML=`${dots}<h1>Афиша<i>.</i></h1><p class="lead">Ключ Ticketmaster (Consumer Key) и твой город.</p>
+   <div class="search" style="margin-bottom:14px"><input id="oT" placeholder="Ключ Ticketmaster" value="${esc(S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   ${cityRow()}
+   <div class="foot"><button class="big pri" id="o3">Дальше</button><button class="big" id="oGet" data-url="https://developer-acct.ticketmaster.com/user/login" style="background:none;border:0;color:var(--mut)">Получить ключ</button></div>`;
+  if(n==3)I.innerHTML=`${dots}<h1>Уведомления<i>?</i></h1><p class="lead">Пришлём, как только кто-то из твоих артистов объявит концерт. Проверяем несколько раз в день в фоне.</p>
+   <div class="foot"><button class="big pri" id="o4">Разрешить и найти концерты</button></div>`;
+}
+$("#ob").addEventListener("click",async e=>{
+  if(!NATIVE)return;e.stopImmediatePropagation();
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.url)return Capacitor.Plugins.Browser.open({url:b.dataset.url});
+  if(b.dataset.city){const r=CITIES.find(x=>x[0]==b.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2]});HOME={name:r[0],lat:r[1],lon:r[2]};const t=$("#oT")&&$("#oT").value;nativeOb(2);if(t)$("#oT").value=t;return}
+  if(b.id=="o1")return nativeOb(1);
+  if(b.id=="o2"){S=await SP.setSettings({lfUser:$("#oU").value.trim(),lfKey:$("#oK").value.trim()});return nativeOb(2)}
+  if(b.id=="oSkip"){nativeOb(2);openBub();return}
+  if(b.id=="o3"){if(!$("#oT").value.trim())return toast("Нужен ключ Ticketmaster");S=await SP.setSettings({tmKey:$("#oT").value.trim()});return nativeOb(3)}
+  if(b.id=="o4"){await SP.requestNotifications();st.ob=1;save();$("#ob").classList.remove("on");S=await SP.getState();applyState(S);nativeSync()}
+},true);
+async function nativeInit(){
+  $("#demoNote").style.display="none";
+  const SB=Capacitor.Plugins.StatusBar;
+  const paint=()=>{const dk=document.documentElement.dataset.theme=="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+    SB&&SB.setStyle({style:dk?"DARK":"LIGHT"}).catch(()=>{});SB&&SB.setBackgroundColor({color:document.documentElement.dataset.skin?"#000000":dk?"#09090b":"#f2f2ef"}).catch(()=>{})};
+  paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true});
+  SP.addListener("openEvent",x=>{SP.getState().then(s=>{applyState(s);open(x.id)})});
+  Capacitor.Plugins.App.addListener("backButton",()=>{
+    if($("#sheet").classList.contains("on"))return close();
+    if($("#bub").classList.contains("on"))return closeBub();
+    if(!$("#v-feed").classList.contains("on"))return show("feed");
+    Capacitor.Plugins.App.minimizeApp();
+  });
+  Capacitor.Plugins.App.addListener("resume",async()=>{const x=await SP.getState();applyState(x);if(x.tmKey&&Date.now()-x.lastSync>3*3600e3)nativeSync(true)});
+  try{const v=localStorage.getItem("soon_tab");if(v)show(v)}catch(e){}
+  $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)try{localStorage.setItem("soon_tab",b.dataset.v)}catch(_){}});
+  S=await SP.getState();st.nt.quiet=S.quiet?1:0;applyState(S);
+  if(!S.tmKey)nativeOb(0);else if(Date.now()-S.lastSync>3*3600e3)nativeSync(true);
+}
+
+if(NATIVE){nativeInit()}else{
+all();
+const h=location.hash.slice(1);if(["feed","map","artists","inbox","me"].includes(h))show(h);
+if(!st.ob){ob();$("#ob").classList.add("on")}
+}
+$$("#scope button").forEach(x=>x.classList.toggle("on",x.dataset.s==st.scope));
+}
+</script>
+</body>
+</html>
