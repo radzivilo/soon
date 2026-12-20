@@ -211,6 +211,7 @@ public class Engine {
                     .apply();
 
             if (p.getBoolean("notify", true)) notifyFresh(ctx, p, fresh, firstRun ? evArr.length() : -1);
+            if (p.getBoolean("notify", true)) warmUp(ctx, p);
         } catch (Exception e) {
             p.edit().putString("lastError", String.valueOf(e.getMessage())).apply();
             throw e;
@@ -351,6 +352,34 @@ public class Engine {
             String text = e.optString("v") + " · " + humanDate(e.optString("dl"), ru);
             show(ctx, nm, e.getString("id").hashCode(), e.getString("id"), title, text, quiet);
         }
+    }
+
+    /** За день до концерта, на который идёшь: «Разогрейся» с сетлистом. */
+    static void warmUp(Context ctx, SharedPreferences p) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) return;
+            JSONArray going = arr(p.getString("goingEv", "[]"));
+            JSONObject warmed = obj(p.getString("warmed", "{}"));
+            long now = System.currentTimeMillis();
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US);
+            boolean ru = Locale.getDefault().getLanguage().matches("ru|uk|be|kk");
+            int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+            if (h < 10 || h >= 22) return; // не будим
+            ensureChannel(ctx);
+            for (int i = 0; i < going.length(); i++) {
+                JSONObject e = going.optJSONObject(i);
+                if (e == null || warmed.has(e.optString("id"))) continue;
+                long t;
+                try { t = f.parse(e.optString("d")).getTime(); } catch (Exception ex) { continue; }
+                long left = t - now;
+                if (left < 4 * 3600000L || left > 36 * 3600000L) continue;
+                warmed.put(e.optString("id"), now);
+                String title = (ru ? "Скоро: " : "Soon: ") + e.optString("a");
+                String text = e.optString("v") + (ru ? ". Разогрейся: что играли на последних концертах" : ". Warm up with the latest setlist");
+                show(ctx, NotificationManagerCompat.from(ctx), ("warm" + e.optString("id")).hashCode(), "sl:" + e.optString("id"), title, text, false);
+            }
+            p.edit().putString("warmed", warmed.toString()).apply();
+        } catch (Exception ignored) { }
     }
 
     private static void notifyDisco(Context ctx, SharedPreferences p, JSONArray disco) throws JSONException {

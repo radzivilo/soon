@@ -326,6 +326,7 @@ body.dz .scrim{z-index:32}body.dz .sheet{z-index:33}
         <button data-when="all" class="on">Любые даты</button><button data-when="3m">3 месяца</button><button data-when="summer">Лето</button>
       </div>
       <div class="chips gchips" id="mgen" style="margin-top:-4px"></div>
+      <button class="addb" id="tripBtn" style="margin:0 0 12px;background:var(--glass);color:var(--ink);border:1px solid var(--line)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-6 13-3-6z"/><path d="M13 15l9-7"/></svg>Еду в другой город</button>
       <div class="map" id="map"></div>
       <div class="legend"><span><i></i>мои артисты</span><span><i class="o"></i>другие</span><span><i class="n"></i>новое</span></div>
       <h2 id="mT"></h2>
@@ -363,7 +364,8 @@ body.dz .scrim{z-index:32}body.dz .sheet{z-index:33}
     </section>
 
     <section class="view" id="v-me">
-      <h2 style="margin-top:8px">Музыкальные сервисы</h2>
+      <div class="card" id="diaryCard" style="margin-top:8px"></div>
+      <h2>Музыкальные сервисы</h2>
       <div class="card" id="svcCard"></div>
       <h2>Где искать концерты</h2>
       <div class="card" id="whereCard">
@@ -516,7 +518,7 @@ function feed(){
   $("#listT").textContent=({all:"Все концерты",month:"В этом месяце",near:"До 50 км",saved:"Сохранённые"})[st.scope];
   const nw=EV.filter(e=>e.new&&!e.other).sort((a,b)=>b.id-a.id);
   $("#newBox").style.display=nw.length&&st.scope!="saved"?"":"none";
-  const lk=EV.filter(e=>e.other&&!e.disco).sort((a,b)=>D(a.d)-D(b.d)).concat(EV.filter(e=>e.disco&&e.other&&!st.dseen[e.id]&&!NOPE.has(e.a)).slice(0,6)).slice(0,14);
+  const lk=EV.filter(e=>e.other&&!e.disco&&!e.trip).sort((a,b)=>D(a.d)-D(b.d)).concat(EV.filter(e=>e.disco&&e.other&&!st.dseen[e.id]&&!NOPE.has(e.a)).slice(0,6)).slice(0,14);
   $("#likeRail").innerHTML=lk.map(e=>{const a=A(e.a)||{c:hashC(e.a),h:e.why||""},d=D(e.d);return `<div class="fc sm" style="position:relative"><button data-e="${e.id}" style="display:block;width:100%;text-align:left"><div class="art" style="background:${g(a.c)}"><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(a.h)}</div></button><button class="like" data-follow="${esc(e.a)}">+ Следить</button></div>`}).join("")||`<div class="empty" style="padding:10px 20px">Подписался на всех, кого мы советовали.</div>`;
   $("#likeRail").previousElementSibling.style.display=lk.length?"":"none";$("#likeRail").style.display=lk.length?"":"none";
   $("#rail").innerHTML=nw.map(e=>{const a=A(e.a)||{c:hashC(e.a),h:""},d=D(e.d);return `<button class="fc" data-e="${e.id}"><div class="art" style="background:${g(a.c)}"><em class="new">Новое</em><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(e.v)}</div></button>`}).join("");
@@ -528,7 +530,7 @@ function feed(){
   if(!list.length)$("#months").innerHTML=`<div class="empty">${st.scope=="saved"?"Сохраняй концерты кнопкой ♡, они появятся здесь.":"Пока ничего. Как только появится анонс, пришлём уведомление."}</div>`;
 }
 function row(e){const a=A(e.a)||{s:[],gn:"other",c:0,h:""},d=D(e.d);
-  const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">${e.disco?"Открытие":"Похоже на твоих"}</span>`:e.vf&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">★ Любимый зал</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
+  const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">${e.disco?"Открытие":e.trip&&!e.why?"В городе":"Похоже на твоих"}</span>`:e.vf&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">★ Любимый зал</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
   return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${srcHtml(a.s)}</div></button>`}
 
 function artists(){
@@ -541,9 +543,9 @@ function artists(){
    +(q&&!l.length?`<div class="empty">«${esc(raw)}» нет среди твоих артистов.<br><button class="cbtn" style="margin-top:12px" id="addA">Следить за «${esc(raw)}»</button></div>`:"");
 }
 function inbox(){
-  const u=INB.filter(i=>i.u).length;
+  const u=INB.filter(i=>i.u).length+asked().length;
   $("#inN").innerHTML=u+"<i>.</i>";$("#tabDot").style.display=u?"":"none";
-  $("#inList").innerHTML=(INB.length?"":`<div class="empty">Здесь появятся анонсы новых концертов.</div>`)+INB.map(i=>`<button class="nt ${i.u?"unread":""}" data-e="${i.e}"><div class="ic">${i.ic}</div><div><b>${esc(i.t)}</b><p>${esc(i.x)}</p><p style="font-size:12px;margin-top:6px">${esc(i.ts?ago(i.ts):i.ago)}</p></div></button>`).join("");
+  $("#inList").innerHTML=diaryPrompts()+(INB.length||asked().length?"":`<div class="empty">Здесь появятся анонсы новых концертов.</div>`)+INB.map(i=>`<button class="nt ${i.u?"unread":""}" data-e="${i.e}"><div class="ic">${i.ic}</div><div><b>${esc(i.t)}</b><p>${esc(i.x)}</p><p style="font-size:12px;margin-top:6px">${esc(i.ts?ago(i.ts):i.ago)}</p></div></button>`).join("");
 }
 const SVCL={sp:["#1db954","S"],yt:["#ff0033","▶"],am:["#fa2d48","♪"],lf:["#d51007","fm"]};
 function ago(ts){const m=(Date.now()-ts)/60000;return m<2?"только что":m<60?Math.round(m)+" мин назад":m<1440?Math.round(m/60)+" ч назад":m<2880?"вчера":Math.round(m/1440)+" дн назад"}
@@ -597,28 +599,29 @@ function mapView(){
   $("#mList").innerHTML=list.map(row).join("")||`<div class="empty">Ничего не нашли. Попробуй «Все концерты» или другие даты.</div>`;
   $("#mqx").style.display=$("#mq").value?"":"none";
 }
-function all(){feed();artists();inbox();me();mapView();if(aSeg=="ven")venues()}
+function all(){feed();artists();inbox();me();diaryCard();mapView();if(aSeg=="ven")venues()}
 
 function open(id){
-  const e=EV.find(x=>x.id==id);if(!e)return;const a=A(e.a)||{s:[],c:0,h:"",gn:"other"},d=D(e.d);
+  const e=evById(id);if(!e)return;const a=A(e.a)||{s:[],c:0,h:"",gn:"other"},d=D(e.d);
   cur0=id;if(NATIVE)markRead(id);
   INB.forEach(i=>{if(i.e==id)i.u=0});inbox();
   $("#sheet").innerHTML=`<div class="cov" style="background:${g(a.c)}"><i class="grab"></i><button class="x" id="close" aria-label="Закрыть">×</button><h3>${esc(e.a)}</h3></div>
   <div class="sb"><dl class="kv"><dt>Когда</dt><dd>${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}${e.noTime?"":", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}${e.resched?" · перенесён":""}</dd><dt>Где</dt><dd>${esc(e.v)}, ${esc(e.c)}</dd><dt>Билеты</dt><dd>${esc(e.p)}${e.low?" · <span style='color:var(--dot)'>осталось мало</span>":""}</dd>${e.pre?`<dt>Продажа</dt><dd>${esc(e.pre)}</dd>`:""}</dl>
   <div class="why">Почему ты это видишь: <b>${esc(e.vf&&!ART.some(x=>x.n===e.a)?"концерт в зале «"+e.v+"», за которым ты следишь":e.why||a.h)}</b>${a.s.length?" · "+a.s.map(s=>SRC[s]).join(", "):""}${e.listeners>=0&&e.listeners!=null?" · "+fmtL(e.listeners):""}</div>
-  <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${e.disco?`<button class="big" data-play="${esc(e.a)}" id="pv" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Послушать 30 секунд</button>`:""}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}${e.v?`<button class="big ${VF.has(e.v)?"going":""}" data-vf="${esc(e.v)}" style="grid-column:1/-1">${VF.has(e.v)?"★ Следишь за залом":"☆ Следить за залом «"+esc(e.v)+"»"}</button>`:""}</div></div>`;
+  <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${!e.vf||ART.some(x=>x.n===e.a)?`<button class="big" id="slb" style="grid-column:1/-1">🎤 Что сыграют: сетлист</button>`:""}${e.disco?`<button class="big" data-play="${esc(e.a)}" id="pv" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Послушать 30 секунд</button>`:""}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}${e.v?`<button class="big ${VF.has(e.v)?"going":""}" data-vf="${esc(e.v)}" style="grid-column:1/-1">${VF.has(e.v)?"★ Следишь за залом":"☆ Следить за залом «"+esc(e.v)+"»"}</button>`:""}</div></div>`;
   $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
   $("#close").onclick=close;
-  $("#go").onclick=()=>{st.going[id]=!st.going[id];save();open(id);feed();mapView();toast(st.going[id]?"Напомним накануне":"Убрали из планов")};
+  $("#go").onclick=()=>{st.going[id]=!st.going[id];syncGoing();open(id);feed();mapView();toast(st.going[id]?"Напомним накануне":"Убрали из планов")};
   $("#tix").onclick=()=>NATIVE&&e.url?Capacitor.Plugins.Browser.open({url:e.url}):toast("В демо билеты не продаются");
   $("#cal").onclick=()=>NATIVE?SP.addToCalendar({title:e.a+" — "+e.v,start:D(e.d).getTime(),location:[e.v,e.addr,e.c].filter(Boolean).join(", "),url:e.url||""}).catch(()=>toast("Нет приложения календаря")):toast("Добавили в календарь");
   const r=$("#rem");if(r)r.onclick=()=>NATIVE?SP.addToCalendar({title:"Продажа билетов: "+e.a,start:e.saleTs||D(e.d).getTime(),location:e.url||"",url:e.url||""}).catch(()=>{}):toast("Напомним за 15 минут");
-  $("#sv").onclick=()=>{st.saved[id]=!st.saved[id];save();open(id);feed();mapView();toast(st.saved[id]?"Сохранили":"Убрали из сохранённых")};
+  $("#sv").onclick=()=>{st.saved[id]=!st.saved[id];syncGoing();open(id);feed();mapView();toast(st.saved[id]?"Сохранили":"Убрали из сохранённых")};
   const sh=$("#shr");if(sh)sh.onclick=()=>NATIVE?Capacitor.Plugins.Share.share({title:e.a,text:`${e.a} — ${e.v}, ${e.c}, ${d.getDate()} ${MONG[d.getMonth()]}. Пойдём?`,url:e.url||undefined}).catch(()=>{}):toast("Ссылка на концерт скопирована");
   const pv=$("#pv");if(pv)pv.onclick=ev=>{ev.stopPropagation();if(auFor===e.a&&!AU.paused)stopAudio();else dzLoad(e).then(p=>{if(!p)return toast("Отрывок не загрузился");AU.src=p.url;auFor=e.a;AU.play().then(playIcons).catch(()=>{})})};
   const fl=$("#fl");if(fl)fl.onclick=()=>{follow(e.a,"добавлен из рекомендаций");all();open(id);toast("Следим за «"+e.a+"»")};
 }
 let cur0=null;
+function openTarget(t){if(t=="disco")return openDisc();if(String(t).startsWith("sl:")){cur0=t.slice(3);return setlist(cur0)}open(t)}
 function close(){if(!$("#disc").classList.contains("on")&&auFor)stopAudio();$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 
 function push(e,title,text){
@@ -830,8 +833,8 @@ function dAct(kind){
   if(kind=="fol"){follow(e.a,"добавлен из открытий");toast("Следим за «"+e.a+"»");return}
   st.dseen[e.id]=1;
   if(kind=="no"){NOPE.add(e.a);st.nope=[...NOPE];if(NATIVE)SP.setSettings({nope:st.nope});else mixDemo();toast("Больше не покажем "+e.a)}
-  if(kind=="save"){st.saved[e.id]=1;toast("Сохранили. Он в «Сохранённых»")}
-  if(kind=="go"){st.going[e.id]=1;toast("Отлично! Напомним накануне")}
+  if(kind=="save"){st.saved[e.id]=1;syncGoing();toast("Сохранили. Он в «Сохранённых»")}
+  if(kind=="go"){st.going[e.id]=1;syncGoing();toast("Отлично! Напомним накануне")}
   save();
   if(card)card.classList.add(kind=="no"?"out-l":kind=="skip"?"out-u":"out-r");
   setTimeout(()=>deck(!!auFor||kind!="no"),220);
@@ -874,6 +877,173 @@ document.addEventListener("click",e=>{
 });
 $("#vq").oninput=venues;
 
+/* ================= Сетлисты, дневник, поездки ================= */
+let TRIP=[];st.gev=st.gev||{};st.extra=st.extra||{};
+const evById=id=>EV.find(x=>x.id==id)||TRIP.find(x=>x.id==id)||st.extra[id]||st.gev[id];
+const snap=e=>({id:e.id,a:e.a,d:e.d,v:e.v||"",c:e.c||"",p:e.p||"",url:e.url||"",lat:e.lat,lon:e.lon,noTime:e.noTime,other:e.other?1:0,why:e.why||""});
+function syncGoing(){
+  Object.keys(st.going).forEach(id=>{const e=evById(id);if(st.going[id]&&e)st.gev[id]=snap(e);if(!st.going[id])delete st.gev[id]});
+  Object.keys(st.saved).concat(Object.keys(st.going)).forEach(id=>{const t=TRIP.find(x=>x.id==id);if(t&&(st.saved[id]||st.going[id]))st.extra[id]=snap(t)});
+  mixExtra();save();if(NATIVE)SP.setSettings({goingEv:Object.values(st.gev).filter(e=>D(e.d)>new Date(Date.now()-864e5))});
+}
+function mixExtra(){const have=new Set(EV.map(e=>e.id)),today=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
+  Object.values(st.extra).forEach(e=>{if(!have.has(e.id)&&D(e.d)>=today&&(st.saved[e.id]||st.going[e.id]))EV.push({...e,sc:"all",other:ART.some(a=>a.n===e.a)?0:1,trip:1})})}
+const fmtD=d=>`${d.getDate()} ${MONG[d.getMonth()]}${d.getFullYear()!=TODAY.getFullYear()?" "+d.getFullYear():""}`;
+
+/* --- сетлист --- */
+const SLDEMO={"Fontaines D.C.":["Romance","Jackie Down the Line","Big Shot","Televised Mind","Roman Holiday","Boys in the Better Land","Here's the Thing","Death Kink","In the Modern World","Favourite","Starburster","I Love You"],
+ "Molchat Doma":["Discoteque","Kommersanty","Sudno (Boris Ryzhy)","Toska","Volny","Na Dne","Tancevat","Kletka","Otkryvaj"],
+ "Arctic Monkeys":["Sculptures of Anything Goes","Brianstorm","Snap Out of It","Don't Sit Down 'Cause I've Moved Your Chair","Crying Lightning","Teddy Picker","There'd Better Be a Mirrorball","505","Do I Wanna Know?","R U Mine?"],
+ "Rosalía":["Saoko","Bizcochito","La Fama","Despechá","Candy","Linda","Hentai","Malamente","Con Altura"]};
+async function slFetch(a){
+  if(!NATIVE){const s=SLDEMO[a];if(!s)return{kind:"none"};return{kind:"setlist",shows:4,last:"12 декабря 2026, Lisboa, Coliseu",songs:s.map((n,i)=>({n,p:Math.max(25,100-i*6-(i%3)*9)}))}}
+  if(S.slKey){try{
+    const r=await fetch("https://api.setlist.fm/rest/1.0/search/setlists?p=1&artistName="+encodeURIComponent(a),{headers:{"x-api-key":S.slKey,"Accept":"application/json","Accept-Language":"en"}});
+    if(r.status==403||r.status==401)return{kind:"err",msg:"setlist.fm не принял ключ"};
+    const j=await r.json();const k=nkey(a),list=(j.setlist||[]).filter(s=>nkey(s.artist&&s.artist.name)==k);
+    const shows=[];for(const s of list){const songs=[].concat(...((s.sets&&s.sets.set)||[]).map(x=>(x.song||[]).filter(t=>t.name&&!t.tape).map(t=>t.name)));if(songs.length)shows.push({s,songs});if(shows.length>=6)break}
+    if(shows.length){const cnt={},pos={};shows.forEach(({songs})=>songs.forEach((n,i)=>{cnt[n]=(cnt[n]||0)+1;pos[n]=(pos[n]||0)+i/songs.length}));
+      const songs=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]||pos[x]/cnt[x]-pos[y]/cnt[y]).filter(n=>cnt[n]>=Math.min(2,shows.length)).slice(0,24).map(n=>({n,p:Math.round(cnt[n]/shows.length*100)}));
+      const L=shows[0].s,[dd,mm,yy]=(L.eventDate||"").split("-");
+      return{kind:"setlist",shows:shows.length,last:`${+dd} ${MONG[+mm-1]} ${yy}, ${L.venue&&L.venue.name}, ${L.venue&&L.venue.city&&L.venue.city.name}`,songs,url:L.url}}
+  }catch(_){}}
+  if(S.lfKey){try{const j=await(await fetch(`https://ws.audioscrobbler.com/2.0/?method=artist.gettoptracks&limit=15&autocorrect=1&format=json&api_key=${encodeURIComponent(S.lfKey)}&artist=${encodeURIComponent(a)}`)).json();
+    const t=(j.toptracks&&j.toptracks.track)||[];if(t.length)return{kind:"top",songs:t.map(x=>({n:x.name}))}}catch(_){}}
+  return{kind:"none"};
+}
+const ytm=q=>"https://music.youtube.com/search?q="+encodeURIComponent(q);
+const openUrl=u=>NATIVE?Capacitor.Plugins.Browser.open({url:u}):window.open(u,"_blank");
+async function setlist(id){
+  const e=evById(id);if(!e)return;
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn ok" id="slBack">‹ Назад</button><button class="x" id="close" style="position:static;background:var(--glass);color:var(--ink)" aria-label="Закрыть">×</button></div>
+   <h3 style="font-size:30px;font-weight:500;letter-spacing:-.03em;margin:16px 0 4px">Что сыграет ${esc(e.a)}<i style="font-style:normal;color:var(--dot)">?</i></h3><p style="color:var(--mut);margin:0 0 14px;font-size:15px" id="slSub">Смотрим последние концерты…</p><div id="slBody"></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
+  $("#close").onclick=close;$("#slBack").onclick=()=>open(id);
+  const r=await slFetch(e.a);
+  if(r.kind=="setlist"){$("#slSub").textContent=`По ${r.shows} ${plural(r.shows,["последнему концерту","последним концертам","последним концертам"])}. Последний: ${r.last}.`;
+    $("#slBody").innerHTML=`<div class="list">${r.songs.map((s,i)=>`<button class="ev" data-yt="${esc(e.a+" "+s.n)}" style="grid-template-columns:28px minmax(0,1fr) auto"><div class="d"><small>${i+1}</small></div><div class="t"><b>${esc(s.n)}</b><small><i style="display:inline-block;height:4px;border-radius:2px;background:var(--dot);width:${s.p*0.6}px;vertical-align:middle;margin-right:6px"></i>${s.p}% концертов</small></div><div class="r"><span class="pill">▶</span></div></button>`).join("")}</div>
+     <div class="acts" style="margin-top:14px"><button class="big pri" data-yt="${esc(e.a)}">Слушать ${esc(e.a)} в YouTube Music</button>${r.url?`<button class="big" data-url2="${esc(r.url)}" style="grid-column:1/-1">Полный сетлист на setlist.fm</button>`:""}</div>`}
+  else if(r.kind=="top"){$("#slSub").textContent="Сетлиста не нашли, вот самые популярные песни."+(S.slKey?"":" Добавь ключ setlist.fm в настройках, чтобы видеть настоящие сетлисты.");
+    $("#slBody").innerHTML=`<div class="list">${r.songs.map((s,i)=>`<button class="ev" data-yt="${esc(e.a+" "+s.n)}" style="grid-template-columns:28px minmax(0,1fr) auto"><div class="d"><small>${i+1}</small></div><div class="t"><b>${esc(s.n)}</b></div><div class="r"><span class="pill">▶</span></div></button>`).join("")}</div>`}
+  else $("#slSub").textContent=r.kind=="err"?r.msg:NATIVE?"Сетлистов пока нет. Добавь ключ setlist.fm в настройках, если ещё не добавил.":"В демо сетлисты есть у Fontaines D.C., Molchat Doma, Arctic Monkeys и Rosalía.";
+}
+document.addEventListener("click",e=>{
+  const y=e.target.closest("[data-yt]");if(y){openUrl(ytm(y.dataset.yt));return}
+  const u=e.target.closest("[data-url2]");if(u){openUrl(u.dataset.url2);return}
+  const sl=e.target.closest("#slb");if(sl){setlist(cur0);return}
+});
+
+/* --- дневник --- */
+if(!st.diary){st.diary=NATIVE?{}:{
+ h1:{a:"Fontaines D.C.",d:"2026-02-11T21:00",v:"La Riviera",c:"Мадрид",was:1,rate:5,price:42},
+ h2:{a:"Molchat Doma",d:"2026-03-28T21:00",v:"Sala But",c:"Мадрид",was:1,rate:4,price:28},
+ h3:{a:"Rosalía",d:"2026-06-20T21:30",v:"Riyadh Air Metropolitano",c:"Мадрид",was:1,rate:5,price:85},
+ h4:{a:"Bonobo",d:"2026-07-10T23:00",v:"Mad Cool Festival",c:"Мадрид",was:1,rate:4,price:95},
+ h5:{a:"Carolina Durante",d:"2026-09-26T21:00",v:"Sala El Sol",c:"Мадрид",was:1,rate:5,price:18},
+ h6:{a:"Jamie xx",d:"2026-10-17T23:30",v:"Razzmatazz",c:"Барселона",was:1,rate:4,price:40},
+ h7:{a:"Biznaga",d:"2026-11-14T21:00",v:"Siroco",c:"Мадрид",was:1,rate:3,price:12}};
+ if(!NATIVE)st.gev.g0={id:"g0",a:"Viagra Boys",d:"2026-12-12T21:00",v:"La Riviera",c:"Мадрид",p:"от 34 €"};save()}
+const asked=()=>Object.values(st.gev).filter(e=>D(e.d).getTime()+4*3600e3<Date.now()&&!st.diary[e.id]).sort((a,b)=>D(b.d)-D(a.d));
+const stars=(n,id)=>[1,2,3,4,5].map(i=>`<button data-star="${i}" ${id?`data-sid="${id}"`:""} aria-label="${i}" style="font-size:26px;color:${i<=n?"var(--dot)":"var(--line)"};width:36px;height:40px">★</button>`).join("");
+function diaryPrompts(){return asked().map(e=>`<div class="nt unread" style="grid-template-columns:40px minmax(0,1fr)"><div class="ic">🎟</div><div><b>Был на ${esc(e.a)}?</b><p>${esc(e.v)}, ${fmtD(D(e.d))}</p><div style="display:flex;gap:8px;margin-top:10px"><button class="cbtn" data-was="${esc(e.id)}">Был</button><button class="cbtn ok" data-wasnt="${esc(e.id)}">Не пошёл</button></div></div></div>`).join("")}
+function diaryEntry(id,fresh){
+  const e=st.diary[id]||{};const d=D(e.d);
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:26px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 4px">${esc(e.a)}</h3><p style="color:var(--mut);margin:0 0 16px">${esc(e.v)}, ${esc(e.c)} · ${fmtD(d)}</p>
+   <div style="margin-bottom:12px">Как было?</div><div id="stars" style="display:flex;gap:2px;margin-bottom:16px">${stars(e.rate||0,id)}</div>
+   <div class="search" style="margin-bottom:10px"><input id="dPrice" inputmode="decimal" placeholder="Сколько потратил на билет, €" value="${e.price!=null?esc(e.price):""}"></div>
+   <div class="search" style="margin-bottom:16px"><input id="dNote" placeholder="Заметка: лучшая песня, с кем был" value="${esc(e.note||"")}"></div>
+   <div class="acts"><button class="big pri" id="dSave">${fresh?"Записать в дневник":"Сохранить"}</button>${fresh?"":`<button class="big" id="dDel" style="grid-column:1/-1;color:var(--mut)">Убрать из дневника</button>`}</div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#dSave").onclick=()=>{const v=parseFloat(($("#dPrice").value||"").replace(",","."));e.price=isFinite(v)?v:null;e.note=$("#dNote").value.trim();st.diary[id]=e;save();close();all();toast("Записали в дневник")};
+  const dd=$("#dDel");if(dd)dd.onclick=()=>{delete st.diary[id];save();close();diary()};
+}
+function diaryAdd(){
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:26px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 14px">Концерт, на котором был</h3>
+   ${[["aA","Артист"],["aV","Зал"],["aC","Город",HOME.name]].map(([i,p,v])=>`<div class="search" style="margin-bottom:10px"><input id="${i}" placeholder="${p}" value="${esc(v||"")}"></div>`).join("")}
+   <div class="search" style="margin-bottom:16px"><input id="aD" type="date" value="${TODAY.toISOString().slice(0,10)}"></div>
+   <div class="acts"><button class="big pri" id="aOk">Дальше</button></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#aOk").onclick=()=>{const a=$("#aA").value.trim();if(!a)return toast("Напиши артиста");const id="m"+Date.now();st.diary[id]={a,v:$("#aV").value.trim(),c:$("#aC").value.trim(),d:($("#aD").value||TODAY.toISOString().slice(0,10))+"T21:00",was:1,rate:0};save();diaryEntry(id,true)};
+}
+const yearOf=y=>Object.entries(st.diary).filter(([,e])=>e.was&&D(e.d).getFullYear()==y);
+function diary(){
+  const l=Object.entries(st.diary).filter(([,e])=>e.was).sort((a,b)=>D(b[1].d)-D(a[1].d));
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:30px;font-weight:500;letter-spacing:-.03em;margin:0">Дневник<i style="font-style:normal;color:var(--dot)">.</i></h3><button class="x" id="close" style="position:static;background:var(--glass);color:var(--ink)" aria-label="Закрыть">×</button></div>
+   <div class="acts" style="margin:14px 0"><button class="big pri" id="recap">Итоги ${TODAY.getFullYear()}</button><button class="big" id="dAdd" style="grid-column:1/-1">+ Добавить концерт, на котором был</button></div>
+   <div class="list">${l.map(([id,e])=>{const d=D(e.d);return `<button class="ev" data-di="${esc(id)}"><div class="d"><b>${d.getDate()}</b><small>${MON[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small></div><div class="t"><b>${esc(e.a)}</b><small>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r"><span class="pill" style="color:var(--dot);border-color:transparent">${"★".repeat(e.rate||0)}</span>${e.price?`<small style="color:var(--mut);font-size:12px">${e.price} €</small>`:""}</div></button>`}).join("")||`<div class="empty">Отметь «Иду» на концерте, а после него мы спросим, как было.</div>`}</div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;$("#close").onclick=close;
+  $("#dAdd").onclick=diaryAdd;$("#recap").onclick=()=>recap(TODAY.getFullYear());
+}
+function recap(y){
+  const l=yearOf(y).map(x=>x[1]);
+  const top=(f)=>{const c={};l.forEach(e=>{const k=f(e);if(k)c[k]=(c[k]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+  const money=l.reduce((s,e)=>s+(e.price||0),0),best=[...l].sort((a,b)=>(b.rate||0)-(a.rate||0)||D(b.d)-D(a.d))[0];
+  const ta=top(e=>e.a),tv=top(e=>e.v),tc=top(e=>e.c),months=top(e=>MONF[D(e.d).getMonth()]);
+  const big=(n,t)=>`<div class="stat" style="grid-template-columns:1fr;margin:0"><div style="padding:16px"><b style="font-size:44px;font-weight:300">${n}</b><small>${t}</small></div></div>`;
+  $("#sheet").innerHTML=`<div class="cov" style="background:linear-gradient(150deg,#ff5a36,#b6a9ff);height:auto;min-height:220px;display:block;padding:24px 20px"><button class="x" id="close" aria-label="Закрыть">×</button>
+    <div style="color:#fff;opacity:.85;font-size:15px">Твой ${y} в концертах</div><div style="color:#fff;font-size:96px;font-weight:300;letter-spacing:-.06em;line-height:1;margin-top:10px">${l.length}<span style="color:#1a1a1e">.</span></div>
+    <div style="color:#fff;font-size:18px;margin-top:6px">${plural(l.length,["концерт","концерта","концертов"])}, ${ta.length} ${plural(ta.length,["артист","артиста","артистов"])}, ${tv.length} ${plural(tv.length,["зал","зала","залов"])}</div></div>
+   <div class="sb" style="display:grid;gap:8px">
+    ${l.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${big(money?Math.round(money)+" €":"—","потратил на билеты")}${big(tc.length,plural(tc.length,["город","города","городов"]))}</div>
+    ${best?`<div class="why" style="margin:0">Лучший концерт года: <b>${esc(best.a)}</b>, ${esc(best.v)}, ${fmtD(D(best.d))} ${"★".repeat(best.rate||0)}</div>`:""}
+    ${ta[0]&&ta[0][1]>1?`<div class="why" style="margin:0">Чаще всего ходил на <b>${esc(ta[0][0])}</b>: ${ta[0][1]} раза</div>`:""}
+    ${tv[0]?`<div class="why" style="margin:0">Твой зал: <b>${esc(tv[0][0])}</b>${tv[0][1]>1?`, ${tv[0][1]} ${plural(tv[0][1],["концерт","концерта","концертов"])}`:""}</div>`:""}
+    ${months[0]?`<div class="why" style="margin:0">Самый концертный месяц: <b>${months[0][0]}</b></div>`:""}
+    <button class="big pri" id="rShare" style="margin-top:6px">Поделиться итогами</button>`:`<div class="empty">В ${y} году в дневнике пока пусто.</div>`}</div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;$("#close").onclick=close;
+  const sh=$("#rShare");if(sh)sh.onclick=()=>{const t=`Мой ${y} в концертах: ${l.length} ${plural(l.length,["концерт","концерта","концертов"])}, ${ta.length} ${plural(ta.length,["артист","артиста","артистов"])}, ${tv.length} ${plural(tv.length,["зал","зала","залов"])}.${best?` Лучший: ${best.a} в ${best.v}.`:""} Soon.`;
+    NATIVE?Capacitor.Plugins.Share.share({text:t}).catch(()=>{}):(navigator.clipboard&&navigator.clipboard.writeText(t),toast("Скопировали текст"))};
+}
+function diaryCard(){const el=$("#diaryCard");if(!el)return;const y=TODAY.getFullYear(),n=yearOf(y).length;
+  el.innerHTML=`<div class="row"><button class="t" id="openDiary" style="text-align:left;min-height:60px">Дневник концертов ›<small>${n?n+" "+plural(n,["концерт","концерта","концертов"])+" в "+y:"Отмечай, на каких концертах был"}</small></button><button class="cbtn" id="openRecap">Итоги ${y}</button></div>`}
+document.addEventListener("click",e=>{
+  const w=e.target.closest("[data-was]");if(w){const g=st.gev[w.dataset.was];st.diary[g.id]={a:g.a,d:g.d,v:g.v,c:g.c,was:1,rate:0,price:g.p&&parseFloat(g.p.replace(/[^\d.,]/g,"").replace(",","."))||null};save();inbox();diaryEntry(g.id,true);return}
+  const wn=e.target.closest("[data-wasnt]");if(wn){st.diary[wn.dataset.wasnt]={was:0};save();inbox();toast("Ок, не считаем");return}
+  const s=e.target.closest("[data-star]");if(s){const id=s.dataset.sid,n=+s.dataset.star;st.diary[id].rate=n;$("#stars").innerHTML=stars(n,id);return}
+  const di=e.target.closest("[data-di]");if(di)return diaryEntry(di.dataset.di);
+  if(e.target.closest("#openDiary"))return diary();
+  if(e.target.closest("#openRecap"))return recap(TODAY.getFullYear());
+});
+
+/* --- поездка --- */
+const VTRIP={"Барселона":["Razzmatazz","Sala Apolo","La 2 de Apolo","Sidecar","Palau Sant Jordi"],"Лиссабон":["Coliseu dos Recreios","Musicbox","Lux Frágil","Capitólio"],"Валенсия":["Loco Club","16 Toneladas","Roig Arena"],"Порту":["Hard Club","Maus Hábitos","Coliseu Porto"],"Севилья":["Sala X","Cartuja Center"],"Бильбао":["Kafe Antzokia","Bilbao Arena"]};
+function tripDefault(){const d=new Date(TODAY);d.setDate(d.getDate()+((5-d.getDay()+7)%7||7));const e=new Date(d);e.setDate(e.getDate()+2);const f=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;return[f(d),f(e)]}
+let tripQ=null;
+function tripSheet(){
+  const [f,t]=tripQ?[tripQ.from,tripQ.to]:tripDefault(),city=tripQ?tripQ.city:(CITIES.find(c=>c[0]!=HOME.name)||CITIES[0])[0];
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:22px"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:30px;font-weight:500;letter-spacing:-.03em;margin:0">Поездка<i style="font-style:normal;color:var(--dot)">.</i></h3><button class="x" id="close" style="position:static;background:var(--glass);color:var(--ink)" aria-label="Закрыть">×</button></div>
+   <p style="color:var(--mut);margin:6px 0 12px">Кто играет там, пока ты в городе.</p>
+   <div class="chips" id="tCity" style="flex-wrap:wrap;margin:0 0 12px;padding:0">${CITIES.filter(c=>c[0]!=HOME.name).map(([n])=>`<button data-tc="${esc(n)}" class="${n==city?"on":""}">${esc(n)}</button>`).join("")}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><div class="search"><input id="tF" type="date" value="${f}" aria-label="С"></div><div class="search"><input id="tT" type="date" value="${t}" aria-label="По"></div></div>
+   <button class="big pri" id="tGo" style="width:100%">Найти концерты</button><div id="tRes" style="margin-top:8px"></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;$("#close").onclick=close;
+  $("#tCity").onclick=e=>{const b=e.target.closest("[data-tc]");if(b){$$("#tCity button").forEach(x=>x.classList.toggle("on",x===b))}};
+  $("#tGo").onclick=tripRun;
+  if(tripQ&&TRIP.length)tripShow(tripQ.res);
+}
+async function tripRun(){
+  const city=($("#tCity .on")||{}).dataset?.tc,from=$("#tF").value,to=$("#tT").value;
+  if(!city||!from||!to||to<from)return toast("Выбери город и даты");
+  const c=CITIES.find(x=>x[0]==city);tripQ={city,from,to};
+  $("#tRes").innerHTML=`<div class="empty">Ищем концерты в ${esc(city)}…</div>`;$("#tGo").disabled=true;
+  let res;
+  if(NATIVE){try{res=await SP.tripSearch({lat:c[1],lon:c[2],from,to,metro:c[3]||""})}catch(err){res={mine:[],similar:[],other:[],error:String(err.message||err)}}
+    const tc=x=>{const lat=+x.lat,lon=+x.lon;return{id:x.id,a:x.a,d:x.d,noTime:x.noTime,v:x.v||"",c:x.c||city,url:x.url,lat,lon,sc:"all",other:1,trip:1,why:x.why||"",
+      p:x.min?("от "+Math.round(x.min)+" "+(x.cur=="EUR"?"€":x.cur||"")):"билеты",gn:genreOf(x.genre)}};
+    res={mine:(res.mine||[]).map(tc).map(e=>({...e,other:0})),similar:(res.similar||[]).map(tc),other:(res.other||[]).map(tc),error:res.error}}
+  else{const fD=D(from+"T00:00"),tD=D(to+"T23:59"),days=Math.max(1,Math.round((tD-fD)/864e5)),vs=VTRIP[city]||["Sala Central","Teatro Principal","Club Norte"];let n=0;
+    const mk=(a,o,why)=>{const d=new Date(fD.getTime()+((n*7)%days)*864e5);d.setHours(20+(n%3),n%2?30:0);n++;return{id:"t"+n+city,a,d:d.toISOString().slice(0,16),v:vs[n%vs.length],c:city,sc:"all",p:"от "+(15+n*4%40)+" €",other:o,trip:1,why}};
+    res={mine:ART.slice(1,3).map(a=>mk(a.n,0)),similar:OTH.slice(0,3).map(o=>mk(o.n,1,o.h)),other:["Ginebras","Mourn","Rusos Blancos","Hinds","La Paloma","Cariño"].map(a=>mk(a,1))}}
+  tripQ.res=res;TRIP=[...res.mine,...res.similar,...res.other];$("#tGo").disabled=false;tripShow(res);
+}
+function tripShow(res){
+  const sec=(t,l,more)=>l.length?`<h2><span>${t}</span><span>${l.length}</span></h2><div class="list">${l.slice(0,more||99).map(row).join("")}</div>`:"";
+  $("#tRes").innerHTML=(res.error&&!TRIP.length?`<div class="empty">Не получилось: ${esc(res.error)}</div>`:"")
+   +sec("Твои артисты",res.mine)+sec("Похожие на твоих",res.similar)+sec("Ещё в городе",res.other,40)
+   +(TRIP.length?"":`<div class="empty">На эти даты ничего не нашли. Попробуй расширить даты.</div>`);
+}
+document.addEventListener("click",e=>{if(e.target.closest("#tripBtn"))tripSheet()});
+
 /* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
 const CITIES=[["Мадрид",40.4168,-3.7038,"28755-spain-madrid"],["Барселона",41.3874,2.1686,"28714-spain-barcelona"],["Валенсия",39.4699,-0.3763,"28802-spain-valencia"],["Севилья",37.3891,-5.9845,"34871-spain-seville"],["Бильбао",43.263,-2.935,"28716-spain-bilbao"],["Малага",36.7213,-4.4214,"71431-spain-malaga"],["Сарагоса",41.6488,-0.8891,"28809-spain-zaragoza"],["Аликанте",38.3452,-0.481,"34604-spain-alicante"],["Пальма",39.5696,2.6502,""],["Лиссабон",38.7223,-9.1393,"31802-portugal-lisbon"],["Порту",41.1579,-8.6291,"31805-portugal-porto"]];
 let S={};
@@ -899,7 +1069,7 @@ function applyState(x){
   VENUES=(x.venues||[]).map(v=>({n:v.n,cnt:v.cnt||0,lat:+v.lat,lon:+v.lon}));
   const have=new Set(EV.map(e=>e.id)),mine=new Set((x.artists||[]).map(a=>a.n));
   DISCO=(x.disco||[]).map(e=>({...conv(e,1),disco:1,listeners:e.listeners,tags:e.tags||[],local:e.local,why:e.why,pic:e.pic,dzid:e.dzid,genre:e.genre,other:mine.has(e.a)?0:1})).filter(e=>D(e.d)>=today);
-  DISCO.forEach(e=>{if(!have.has(e.id)&&!NOPE.has(e.a))EV.push(e)});
+  DISCO.forEach(e=>{if(!have.has(e.id)&&!NOPE.has(e.a))EV.push(e)});mixExtra();
   const gnBy={};EV.forEach(e=>{if(e.gn!="other"&&!gnBy[e.a])gnBy[e.a]=e.gn});
   const poolG=n=>Object.keys(POOL).find(k=>POOL[k].includes(n));
   ART=(x.artists||[]).map(a=>({n:a.n,gn:gnBy[a.n]||poolG(a.n)||"other",s:/lf/.test(a.src)?["lf"]:[],plays:a.plays||0,
@@ -912,7 +1082,7 @@ function applyState(x){
   HOMEKEY=Object.keys(CITY).find(c=>km(HOME.lat,HOME.lon,CITY[c][1],CITY[c][0])<=50)||"";
   if(mp.zoom&&!HOMEKEY)mp.zoom=null;
   all();status();
-  if(x.openEvent)setTimeout(()=>x.openEvent=="disco"?openDisc():open(x.openEvent),300);
+  if(x.openEvent)setTimeout(()=>openTarget(x.openEvent),300);
 }
 function status(){const el=$("#syncSt");if(!el)return;
   el.textContent=S.syncing?(S.progress||"Обновляем…"):S.lastError?"Ошибка: "+S.lastError:S.lastSync?"Обновлено "+ago(S.lastSync):"Ещё не обновлялось"}
@@ -927,10 +1097,11 @@ async function nativeSync(quiet){
 function nativeFollow(n){const m=new Set(S.manual||[]);m.add(n);S.manual=[...m];SP.setSettings({manual:S.manual})}
 function markRead(id){let ch=0;INB.forEach(i=>{if(i.e==id&&i.u){i.u=0;ch=1}});if(ch){SP.setSettings({inbox:INB});inbox()}}
 /* настройки */
-me=function(){
+if(NATIVE)me=function(){
   $("#svcCard").innerHTML=`
    <div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${S.lfUser?esc(S.lfUser)+" · "+ART.filter(a=>a.s.includes("lf")).length+" артистов":"YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lfUser?"ok":""}" id="edLf">${S.lfUser?"Изменить":"Подключить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Ключ добавлен":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey?"ok":""}" id="edTm">${S.tmKey?"Изменить":"Добавить"}</button></div>
+   <div class="row"><div class="logo-s" style="background:#e8a33d">sl</div><div class="t">setlist.fm<small>${S.slKey?"Ключ добавлен · сетлисты перед концертами":"Чтобы видеть, что играли на последних концертах"}</small></div><button class="cbtn ${S.slKey?"ok":""}" id="edSl">${S.slKey?"Изменить":"Добавить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#f80046">sk</div><div class="t">Маленькие залы<small>${S.metro?"Songkick: вся афиша города"+(S.discoError?" · не удалось: "+esc(S.discoError):S.discoTs?" · "+ago(S.discoTs):""):"Для этого города нет афиши Songkick"}</small></div></div>
    <div class="row"><div class="t">Афиша<small id="syncSt"></small></div><button class="cbtn" id="syncBtn">Обновить</button></div>`;
   status();
@@ -941,6 +1112,7 @@ me=function(){
 };
 function cityRow(){const cur=HOME.name;return `<div class="chips" id="cityCh" style="flex-wrap:wrap;margin:0 0 12px;padding:0">${CITIES.map(([n])=>`<button data-city="${esc(n)}" class="${n==cur?"on":""}">${esc(n)}</button>`).join("")}</div>`}
 function keySheet(kind){
+  if(kind=="sl")return slSheet();
   const lf=kind=="lf";
   $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">${lf?"Last.fm":"Ticketmaster"}</h3>
    <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. Ключ бесплатный: last.fm/api/account/create. Поставь Pano Scrobbler, чтобы туда попадала музыка из YouTube Music и Spotify.":"Consumer Key из developer.ticketmaster.com → My Apps. Бесплатно, 5000 запросов в день."}</p>
@@ -952,10 +1124,20 @@ function keySheet(kind){
   $("#kSave").onclick=async()=>{const v=$("#kKey").value.trim();const o=lf?{lfUser:$("#kUser").value.trim(),lfKey:v}:{tmKey:v};
     S=await SP.setSettings(o);close();applyState(S);nativeSync()};
 }
+function slSheet(){
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">setlist.fm</h3>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">Бесплатный ключ API для личного использования: войди на setlist.fm, открой настройки → API и подай заявку. Ключ приходит сразу.</p>
+   <div class="search" style="margin-bottom:16px"><input id="kKey" placeholder="Ключ API setlist.fm" value="${esc(S.slKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="acts"><button class="big pri" id="kSave">Сохранить</button><button class="big" id="kOpen" style="grid-column:1/-1">Получить ключ</button></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#kOpen").onclick=()=>Capacitor.Plugins.Browser.open({url:"https://www.setlist.fm/settings/api"});
+  $("#kSave").onclick=async()=>{S=await SP.setSettings({slKey:$("#kKey").value.trim()});close();me();toast("Сохранили")};
+}
 document.addEventListener("click",async e=>{
   if(!NATIVE)return;
   if(e.target.closest("#edLf"))return keySheet("lf");
   if(e.target.closest("#edTm"))return keySheet("tm");
+  if(e.target.closest("#edSl"))return keySheet("sl");
   if(e.target.closest("#syncBtn"))return nativeSync();
   if(e.target.closest("#ntSw")){S=await SP.setSettings({notify:S.notify===false});me();return}
   if(e.target.closest("#ntAsk")){await SP.requestNotifications();S=await SP.getState();me();return}
@@ -999,7 +1181,7 @@ async function nativeInit(){
   const paint=()=>{const dk=document.documentElement.dataset.theme=="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
     SB&&SB.setStyle({style:dk?"DARK":"LIGHT"}).catch(()=>{});SB&&SB.setBackgroundColor({color:document.documentElement.dataset.skin?"#000000":dk?"#09090b":"#f2f2ef"}).catch(()=>{})};
   paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true});
-  SP.addListener("openEvent",x=>{SP.getState().then(s=>{applyState(s);x.id=="disco"?openDisc():open(x.id)})});
+  SP.addListener("openEvent",x=>{SP.getState().then(s=>{applyState(s);openTarget(x.id)})});
   Capacitor.Plugins.App.addListener("backButton",()=>{
     if($("#sheet").classList.contains("on"))return close();
     if($("#bub").classList.contains("on"))return closeBub();
@@ -1015,7 +1197,7 @@ async function nativeInit(){
 }
 
 if(NATIVE){nativeInit()}else{
-mixDemo();all();
+mixDemo();mixExtra();all();
 const h=location.hash.slice(1);if(["feed","map","artists","inbox","me"].includes(h))show(h);
 if(!st.ob){ob();$("#ob").classList.add("on")}
 }

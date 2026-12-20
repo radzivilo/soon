@@ -54,32 +54,7 @@ public class Disco {
         long now = System.currentTimeMillis();
 
         // ---------- 1. афиша города
-        List<JSONObject> sk = new ArrayList<>();
-        Set<String> seen = new HashSet<>();
-        long horizon = now + 150L * 86400000L;
-        for (int page = 1; page <= 20; page++) {
-            progress(p, "Афиша маленьких залов: страница " + page);
-            String html;
-            try { html = text("https://www.songkick.com/metro-areas/" + metro + "?page=" + page); } catch (Exception e) { if (page == 1) throw e; break; }
-            int found = 0;
-            boolean past = false;
-            Matcher m = LD.matcher(html);
-            while (m.find()) {
-                Object j;
-                try { j = new org.json.JSONTokener(m.group(1).trim()).nextValue(); } catch (Exception e) { continue; }
-                JSONArray list = j instanceof JSONArray ? (JSONArray) j : new JSONArray().put(j);
-                for (int i = 0; i < list.length(); i++) {
-                    JSONObject e = list.optJSONObject(i);
-                    if (e == null || !e.optString("@type").contains("Event")) continue;
-                    JSONObject o = parse(e);
-                    if (o == null || !seen.add(o.getString("id"))) continue;
-                    found++;
-                    if (o.optLong("ts") > horizon) past = true;
-                    sk.add(o);
-                }
-            }
-            if (found == 0 || past) break;
-        }
+        List<JSONObject> sk = fetchMetro(p, metro, now, now + 150L * 86400000L, 20);
 
         // ---------- 2. залы
         Map<String, JSONObject> venues = new LinkedHashMap<>();
@@ -241,6 +216,38 @@ public class Disco {
         // чистим кэши
         p.edit().putString("lfinfo", trim(info, now, 45).toString()).putString("dz", trim(dz, now, 30).toString()).apply();
         return res;
+    }
+
+    /** Афиша Songkick по городу в интервале дат. */
+    static List<JSONObject> fetchMetro(SharedPreferences p, String metro, long from, long to, int maxPages) throws Exception {
+        List<JSONObject> sk = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (int page = 1; page <= maxPages; page++) {
+            if (p != null) progress(p, "Афиша маленьких залов: страница " + page);
+            String html;
+            try { html = text("https://www.songkick.com/metro-areas/" + metro + "?page=" + page); } catch (Exception e) { if (page == 1) throw e; break; }
+            int found = 0;
+            boolean past = false;
+            Matcher m = LD.matcher(html);
+            while (m.find()) {
+                Object j;
+                try { j = new org.json.JSONTokener(m.group(1).trim()).nextValue(); } catch (Exception e) { continue; }
+                JSONArray list = j instanceof JSONArray ? (JSONArray) j : new JSONArray().put(j);
+                for (int i = 0; i < list.length(); i++) {
+                    JSONObject e = list.optJSONObject(i);
+                    if (e == null || !e.optString("@type").contains("Event")) continue;
+                    JSONObject o = parse(e);
+                    if (o == null || !seen.add(o.getString("id"))) continue;
+                    found++;
+                    long ts = o.optLong("ts");
+                    if (ts > to) { past = true; continue; }
+                    if (ts < from - 86400000L) continue;
+                    sk.add(o);
+                }
+            }
+            if (found == 0 || past) break;
+        }
+        return sk;
     }
 
     static String metroFor(String city) {

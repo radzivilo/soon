@@ -51,6 +51,7 @@ public class SoonPlugin extends Plugin {
         o.put("lfUser", p.getString("lfUser", ""));
         o.put("lfKey", p.getString("lfKey", ""));
         o.put("tmKey", p.getString("tmKey", ""));
+        o.put("slKey", p.getString("slKey", ""));
         o.put("city", p.getString("city", "Мадрид"));
         o.put("lat", Double.longBitsToDouble(p.getLong("lat", Double.doubleToLongBits(40.4168))));
         o.put("lon", Double.longBitsToDouble(p.getLong("lon", Double.doubleToLongBits(-3.7038))));
@@ -91,7 +92,7 @@ public class SoonPlugin extends Plugin {
     @PluginMethod
     public void setSettings(PluginCall call) {
         SharedPreferences.Editor e = Engine.prefs(getContext()).edit();
-        for (String k : new String[] { "lfUser", "lfKey", "tmKey", "city" }) {
+        for (String k : new String[] { "lfUser", "lfKey", "tmKey", "city", "slKey" }) {
             if (call.getData().has(k)) e.putString(k, call.getString(k, "").trim());
         }
         if (call.getData().has("lat")) e.putLong("lat", Double.doubleToLongBits(call.getDouble("lat", 40.4168)));
@@ -101,7 +102,7 @@ public class SoonPlugin extends Plugin {
         if (call.getData().has("notify")) e.putBoolean("notify", call.getBoolean("notify", true));
         if (call.getData().has("manual")) e.putString("manual", call.getData().optJSONArray("manual") != null ? call.getData().optJSONArray("manual").toString() : "[]");
         if (call.getData().has("muted")) e.putString("muted", call.getData().optJSONArray("muted") != null ? call.getData().optJSONArray("muted").toString() : "[]");
-        for (String k : new String[] { "nope", "going" }) {
+        for (String k : new String[] { "nope", "going", "goingEv" }) {
             if (call.getData().has(k)) e.putString(k, call.getData().optJSONArray(k) != null ? call.getData().optJSONArray(k).toString() : "[]");
         }
         if (call.getData().has("metro")) { e.putString("metro", call.getString("metro", "")); e.putBoolean("discoForce", true); }
@@ -132,6 +133,19 @@ public class SoonPlugin extends Plugin {
                 JSObject o = state();
                 o.put("lastError", String.valueOf(ex.getMessage()));
                 call.resolve(o);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void tripSearch(PluginCall call) {
+        exec.execute(() -> {
+            try {
+                org.json.JSONObject r = Trip.search(Engine.prefs(getContext()), call.getDouble("lat", 0.0), call.getDouble("lon", 0.0),
+                        call.getString("from", ""), call.getString("to", ""), call.getString("metro", ""));
+                call.resolve(JSObject.fromJSONObject(r));
+            } catch (Exception ex) {
+                call.reject(String.valueOf(ex.getMessage()));
             }
         });
     }
