@@ -183,7 +183,8 @@ nav.tabs button.on .cnt{display:none}
 #bub h1 i{font-style:normal;color:var(--dot)}
 #bub .sub{color:var(--mut);font-size:15px;margin:0}
 #field{position:relative;flex:1;max-width:520px;width:100%;margin:0 auto;overflow:hidden}
-.bb{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;padding:10px;color:#fff;font-weight:600;line-height:1.1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.2);animation:bob var(--t) ease-in-out infinite alternate,bin .45s cubic-bezier(.2,1.4,.4,1) both;transition:transform .3s,opacity .3s;box-shadow:inset 0 -8px 18px rgba(0,0,0,.15),inset 0 8px 14px rgba(255,255,255,.25)}
+.bb{position:absolute;border-radius:50%;display:grid;place-items:center;text-align:center;padding:0;overflow:hidden;color:#fff;font-weight:600;line-height:1.1;letter-spacing:-.02em;text-shadow:0 1px 8px rgba(0,0,0,.2);animation:bob var(--t) ease-in-out infinite alternate,bin .45s cubic-bezier(.2,1.4,.4,1) both;transition:transform .3s,opacity .3s;box-shadow:inset 0 -8px 18px rgba(0,0,0,.15),inset 0 8px 14px rgba(255,255,255,.25)}
+.bb span{display:block;max-width:100%}
 .bb.pop{animation:none;transform:scale(1.35);opacity:0}
 @keyframes bob{to{translate:0 var(--y)}}
 @keyframes bin{from{scale:0}}
@@ -622,13 +623,17 @@ let bg="",bPicked=[],bShown=[];
 const bAll=()=>Object.keys(POOL).flatMap(k=>POOL[k].map(n=>[n,k]));
 function bNext(gen){const have=new Set([...ART.map(a=>a.n),...bPicked.map(x=>x[0]),...bShown]);const c=(gen?POOL[gen].map(n=>[n,gen]):bAll()).filter(([n])=>!have.has(n));return c.length?c[Math.random()*c.length|0]:null}
 function bPlace(n,k){
-  const F=$("#field"),W=F.clientWidth,H=F.clientHeight,sz=Math.round(Math.min(W/3.4,128)*(0.72+Math.random()*.32)),ex=[...F.children].map(x=>[x.offsetLeft+x.offsetWidth/2,x.offsetTop+x.offsetHeight/2,x.offsetWidth/2]);
+  const F=$("#field"),W=F.clientWidth,H=F.clientHeight,sz=Math.round(Math.min(W/3.4,128)*(0.72+Math.random()*.32)*(n.length>14?1.15:1)),ex=[...F.children].map(x=>[x.offsetLeft+x.offsetWidth/2,x.offsetTop+x.offsetHeight/2,x.offsetWidth/2]);
   for(let t=0;t<300;t++){const x=sz/2+6+Math.random()*(W-sz-12),y=sz/2+6+Math.random()*(H-sz-12);if(ex.every(([a,b,r])=>Math.hypot(a-x,b-y)>r+sz/2+4)){
-    const el=document.createElement("button");el.className="bb";el.textContent=n;el.dataset.n=n;el.dataset.k=k;
-    Object.assign(el.style,{left:(x-sz/2)+"px",top:(y-sz/2)+"px",width:sz+"px",height:sz+"px",fontSize:Math.max(12,Math.min(17,sz/7))+"px",background:`radial-gradient(circle at 30% 25%,${GEN[k][1]}dd,${GEN[k][1]} 60%,color-mix(in srgb,${GEN[k][1]} 70%,#000))`});
+    const el=document.createElement("button");el.className="bb";const sp=document.createElement("span");sp.textContent=n;el.appendChild(sp);el.dataset.n=n;el.dataset.k=k;
+    Object.assign(el.style,{padding:Math.round(sz*.16)+"px",left:(x-sz/2)+"px",top:(y-sz/2)+"px",width:sz+"px",height:sz+"px",fontSize:Math.max(12,Math.min(17,sz/7))+"px",background:`radial-gradient(circle at 30% 25%,${GEN[k][1]}dd,${GEN[k][1]} 60%,color-mix(in srgb,${GEN[k][1]} 70%,#000))`});
     el.style.setProperty("--t",(2.6+Math.random()*2)+"s");el.style.setProperty("--y",(Math.random()>.5?"":"-")+(4+Math.random()*6|0)+"px");
-    F.appendChild(el);bShown.push(n);return true}}
+    F.appendChild(el);bFit(el);bShown.push(n);return true}}
   return false}
+function bFit(el){/* уменьшаем шрифт, пока имя не влезет в круг */
+  const sp=el.firstChild;let f=parseFloat(getComputedStyle(el).fontSize);
+  for(let i=0;i<14&&f>9&&(sp.scrollWidth>el.clientWidth*.68+1||sp.scrollHeight>el.clientHeight*.68+1);i++){f-=1;el.style.setProperty("font-size",f+"px","important")}
+  if(sp.scrollWidth>el.clientWidth*.68+1){sp.style.wordBreak="break-word";sp.style.overflowWrap="anywhere"}}
 function bFill(){const F=$("#field");F.innerHTML="";bShown=[];let tries=0;while(tries++<40){const c=bNext(bg);if(!c||!bPlace(...c))break}}
 function bUI(){$("#bgen").innerHTML=`<button data-gen="" class="${bg?"":"on"}">Все</button>`+Object.keys(GEN).map(k=>`<button data-gen="${k}" class="${bg==k?"on":""}"><b style="background:${GEN[k][1]}"></b>${GEN[k][0]}</button>`).join("");
   $("#picked").innerHTML=bPicked.map(([n])=>`<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join("")||`<span class="sub" style="font-size:14px;align-self:center">Выбранные появятся здесь</span>`;
