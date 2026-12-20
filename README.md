@@ -3,7 +3,7 @@
 Концерты артистов, которых ты слушаешь, рядом с тобой. Android-приложение на Capacitor 7, тот же подход, что у «Потрачено.».
 
 ## Как работает
-- **Вкус:** Last.fm (`user.getTopArtists`). YouTube Music и Spotify попадают в Last.fm через [Pano Scrobbler](https://kawaiidango.github.io/pano-scrobbler/). Плюс ручной список (пузыри, поиск).
+- **Вкус:** Last.fm (`user.getTopArtists`). YouTube Music и Spotify попадают в Last.fm через [Pano Scrobbler](https://kawaiidango.github.io/pano-scrobbler/). Плюс ручной список (список с жанрами и поиск).
 - **Афиша:** Ticketmaster Discovery API: артист ищется по точному имени (`attractions`), затем его концерты в радиусе от города (`events`, `latlong` + `radius`).
 - **Похожие:** Last.fm `artist.getSimilar` → «Тебе может понравиться».
 - **Фон:** WorkManager раз в 6 часов (`SyncWorker`) → новые концерты → уведомление.
