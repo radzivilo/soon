@@ -61,6 +61,9 @@ public class SoonPlugin extends Plugin {
         o.put("lastError", p.getString("lastError", ""));
         o.put("syncing", Engine.running.get());
         o.put("progress", p.getString("progress", ""));
+        o.put("metro", p.contains("metro") ? p.getString("metro", "") : Disco.metroFor(p.getString("city", "Мадрид")));
+        o.put("discoTs", p.getLong("discoTs", 0));
+        o.put("discoError", p.getString("discoError", ""));
         try {
             o.put("artists", new JSArray(p.getString("artists", "[]")));
             o.put("events", new JSArray(p.getString("events", "[]")));
@@ -68,6 +71,11 @@ public class SoonPlugin extends Plugin {
             o.put("inbox", new JSArray(p.getString("inbox", "[]")));
             o.put("manual", new JSArray(p.getString("manual", "[]")));
             o.put("muted", new JSArray(p.getString("muted", "[]")));
+            o.put("disco", new JSArray(p.getString("disco", "[]")));
+            o.put("venues", new JSArray(p.getString("venues", "[]")));
+            o.put("venuesF", new JSArray(p.getString("venuesF", "[]")));
+            o.put("nope", new JSArray(p.getString("nope", "[]")));
+            o.put("going", new JSArray(p.getString("going", "[]")));
         } catch (Exception ignored) { }
         boolean granted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(getContext(), "android.permission.POST_NOTIFICATIONS") == PackageManager.PERMISSION_GRANTED;
         o.put("notifGranted", granted);
@@ -93,6 +101,21 @@ public class SoonPlugin extends Plugin {
         if (call.getData().has("notify")) e.putBoolean("notify", call.getBoolean("notify", true));
         if (call.getData().has("manual")) e.putString("manual", call.getData().optJSONArray("manual") != null ? call.getData().optJSONArray("manual").toString() : "[]");
         if (call.getData().has("muted")) e.putString("muted", call.getData().optJSONArray("muted") != null ? call.getData().optJSONArray("muted").toString() : "[]");
+        for (String k : new String[] { "nope", "going" }) {
+            if (call.getData().has(k)) e.putString(k, call.getData().optJSONArray(k) != null ? call.getData().optJSONArray(k).toString() : "[]");
+        }
+        if (call.getData().has("metro")) { e.putString("metro", call.getString("metro", "")); e.putBoolean("discoForce", true); }
+        if (call.getData().has("venuesF")) {
+            SharedPreferences p = Engine.prefs(getContext());
+            org.json.JSONArray nw = call.getData().optJSONArray("venuesF");
+            if (nw == null) nw = new org.json.JSONArray();
+            org.json.JSONObject ts = Engine.obj(p.getString("vfTs", "{}"));
+            java.util.Set<String> old = new java.util.HashSet<>();
+            org.json.JSONArray oa = Engine.arr(p.getString("venuesF", "[]"));
+            for (int i = 0; i < oa.length(); i++) old.add(oa.optString(i));
+            try { for (int i = 0; i < nw.length(); i++) if (!old.contains(nw.optString(i))) ts.put(nw.optString(i), System.currentTimeMillis()); } catch (Exception ignored) { }
+            e.putString("venuesF", nw.toString()).putString("vfTs", ts.toString()).putBoolean("discoForce", true);
+        }
         if (call.getData().has("inbox")) e.putString("inbox", call.getData().optJSONArray("inbox") != null ? call.getData().optJSONArray("inbox").toString() : "[]");
         e.apply();
         call.resolve(state());

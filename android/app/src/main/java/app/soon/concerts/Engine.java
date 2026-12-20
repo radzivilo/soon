@@ -128,8 +128,38 @@ public class Engine {
                 }
             }
 
-            // ---------- 5. Новое и уведомления
+            // ---------- 4b. Маленькие залы, любимые залы и «Открытия» (Songkick + Last.fm + Deezer)
             long now = System.currentTimeMillis();
+            boolean firstDisco = p.getLong("discoTs", 0) == 0;
+            JSONObject vfTs = obj(p.getString("vfTs", "{}"));
+            boolean discoDue = now - p.getLong("discoTs", 0) > 12L * 3600000L || p.getBoolean("discoForce", false);
+            JSONArray skExtra = arr(p.getString("skExtra", "[]"));
+            if (discoDue) {
+                try {
+                    Set<String> tmDays = new HashSet<>();
+                    for (JSONObject e : events) tmDays.add(key(e.getString("a")) + "|" + e.optString("dl"));
+                    Disco.Result dr = Disco.run(p, artists, lfKey, tmDays);
+                    skExtra = new JSONArray();
+                    for (JSONObject e : dr.mine) skExtra.put(e);
+                    for (JSONObject e : dr.venueEvents) skExtra.put(e);
+                    SharedPreferences.Editor ed = p.edit().putString("skExtra", skExtra.toString())
+                            .putString("venues", dr.venues.toString()).putLong("discoTs", now).putBoolean("discoForce", false).putString("discoError", "");
+                    if (dr.disco.length() > 0 || !lfKey.isEmpty()) ed.putString("disco", dr.disco.toString());
+                    ed.apply();
+                    if (!firstRun && p.getBoolean("notify", true) && dr.disco.length() >= 3 && now - p.getLong("discoNotif", 0) > 7L * 86400000L) {
+                        p.edit().putLong("discoNotif", now).apply();
+                        notifyDisco(ctx, p, dr.disco);
+                    } else if (p.getLong("discoNotif", 0) == 0) p.edit().putLong("discoNotif", now).apply();
+                } catch (Exception ex) {
+                    p.edit().putString("discoError", String.valueOf(ex.getMessage())).apply();
+                }
+            }
+            for (int j = 0; j < skExtra.length(); j++) {
+                JSONObject e = skExtra.optJSONObject(j);
+                if (e != null && e.optLong("ts") > now - 86400000L) events.add(e);
+            }
+
+            // ---------- 5. Новое и уведомления
             Set<String> ids = new HashSet<>();
             JSONArray evArr = new JSONArray();
             List<JSONObject> fresh = new ArrayList<>();
@@ -141,7 +171,9 @@ public class Engine {
                 if (!ids.add(id)) continue;
                 if (!firstSeen.has(id)) {
                     firstSeen.put(id, now);
-                    if (!firstRun && !mutedSet.contains(key(e.getString("a")))) fresh.add(e);
+                    boolean sk = "sk".equals(e.optString("src"));
+                    boolean quietNew = sk && (firstDisco || (e.optInt("vf") == 1 && now - vfTs.optLong(e.optString("v"), 0) < 13L * 3600000L));
+                    if (!firstRun && !quietNew && !mutedSet.contains(key(e.getString("a")))) fresh.add(e);
                 }
                 e.put("fs", firstSeen.getLong(id));
                 evArr.put(e);
@@ -319,6 +351,20 @@ public class Engine {
             String text = e.optString("v") + " · " + humanDate(e.optString("dl"), ru);
             show(ctx, nm, e.getString("id").hashCode(), e.getString("id"), title, text, quiet);
         }
+    }
+
+    private static void notifyDisco(Context ctx, SharedPreferences p, JSONArray disco) throws JSONException {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            return;
+        ensureChannel(ctx);
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < Math.min(3, disco.length()); i++) names.append(i > 0 ? ", " : "").append(disco.getJSONObject(i).getString("a"));
+        boolean ru = Locale.getDefault().getLanguage().matches("ru|uk|be|kk");
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        boolean quiet = p.getBoolean("quiet", true) && (h >= 23 || h < 9);
+        show(ctx, NotificationManagerCompat.from(ctx), 1001, "disco",
+                ru ? "Открытия недели" : "Discoveries of the week",
+                (ru ? "Небольшие концерты в твоём вкусе: " : "Small gigs you may like: ") + names, quiet);
     }
 
     @SuppressWarnings("MissingPermission")

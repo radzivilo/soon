@@ -124,7 +124,7 @@ nav.tabs button.on .cnt{display:none}
 .push small{font-size:12px;color:var(--mut)}
 .push b{display:block;font-weight:600;font-size:15px}
 .push p{margin:0;font-size:14px}
-.toast{position:fixed;left:50%;bottom:104px;z-index:21;transform:translate(-50%,20px);opacity:0;transition:.25s;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:104px;z-index:21;transform:translate(-50%,20px);opacity:0;transition:.25s;padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:14px;pointer-events:none;max-width:calc(100% - 40px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 #ob{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;overflow-y:auto}
 #ob.on{display:flex}
@@ -226,6 +226,54 @@ nav.tabs button.on .cnt{display:none}
 .themes i{display:block;height:46px;border-radius:12px;margin-bottom:8px;position:relative}
 .themes i:after{content:"7";position:absolute;left:10px;bottom:4px;font:600 22px Geist,sans-serif}
 .themes i.dt:after{font:900 24px Doto,monospace}
+/* Открытия недели */
+.dcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 16px;border-radius:26px;background:var(--card);border:1px solid var(--line);text-align:left;margin:0 0 4px}
+.dcard .stk{display:flex}.dcard .stk i{width:40px;height:40px;border-radius:50%;border:2px solid var(--bg);margin-left:-14px;background-size:cover;background-position:center;display:grid;place-items:center;color:#fff;font:600 13px Geist,sans-serif;font-style:normal}
+.dcard .stk i:first-child{margin-left:0}
+.dcard b{display:block;font-weight:500}.dcard small{display:block;color:var(--mut);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcard .go{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+#disc{position:fixed;inset:0;z-index:31;background:var(--bg);display:none;flex-direction:column}
+#disc.on{display:flex}
+body.dz .scrim{z-index:32}body.dz .sheet{z-index:33}
+#disc .top{position:relative;z-index:2;padding:18px 20px 0;max-width:520px;width:100%;margin:0 auto}
+#disc h1{font-size:30px;font-weight:500;letter-spacing:-.04em;margin:4px 0 0;line-height:1.05}#disc h1 i{font-style:normal;color:var(--dot)}
+#disc .sub{color:var(--mut);font-size:14px;margin:2px 0 0}
+.dflt{display:flex;align-items:center;gap:10px;margin:12px 0 0}
+.dflt .sz{flex:1}.dflt .sz div{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.dflt .sz b{color:var(--ink);font-weight:500}
+.dflt input[type=range]{height:28px}
+.dflt .loc{flex:none;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;color:var(--mut)}
+.dflt .loc.on{background:var(--ink);color:var(--bg);border-color:transparent}
+#deck{position:relative;flex:1;max-width:520px;width:100%;margin:0 auto;padding:14px 20px 0;display:flex;flex-direction:column;min-height:0}
+.dk{flex:1;min-height:0;border-radius:32px;overflow:hidden;position:relative;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;touch-action:pan-y;transition:transform .25s,opacity .25s;will-change:transform}
+.dk.out-l{transform:translateX(-120%) rotate(-12deg);opacity:0}.dk.out-r{transform:translateX(120%) rotate(12deg);opacity:0}.dk.out-u{transform:translateY(-110%);opacity:0}
+.dk .ph{flex:1;min-height:150px;position:relative;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:18px}
+.dk .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.6))}
+.dk .ph h3{position:relative;z-index:1;margin:0;font-size:36px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff}
+.dk .ph .lst{position:absolute;z-index:1;top:14px;left:14px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:999px;backdrop-filter:blur(8px)}
+.dk .ph .lc{left:auto;right:14px;background:#e0a922;color:#1a1a1e}
+.dk .play{position:absolute;z-index:1;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;background:#fff;color:#0c0c0e;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+.dk .play svg{width:22px;height:22px}
+.dk .play .ring{position:absolute;inset:-4px;width:66px;height:66px;transform:rotate(-90deg)}
+.dk .bd{padding:14px 18px 16px;display:grid;gap:8px}
+.dk .when{font-weight:500}.dk .when small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.dk .why2{font-size:14px;color:var(--mut)}.dk .why2 b{color:var(--ink);font-weight:500}
+.dk .tg{display:flex;gap:6px;flex-wrap:wrap}.dk .tg span{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.dk .trk{font-size:13px;color:var(--mut)}
+.dacts{display:grid;grid-template-columns:64px 1fr 1fr;gap:8px;padding:12px 0 20px}
+.dacts button{height:56px;border-radius:999px;font-weight:500;background:var(--glass);border:1px solid var(--line)}
+.dacts .no{font-size:22px;color:var(--mut)}
+.dacts .yes{background:var(--dot);color:#fff;border-color:transparent}
+.dsm{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:-4px 4px 0}
+.dsm button{color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.seg2{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);margin:0 0 14px}
+.seg2 button{flex:1;height:38px;border-radius:999px;font-size:14px;color:var(--mut)}.seg2 button.on{background:var(--ink);color:var(--bg);font-weight:500}
+.star{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mut);font-size:22px;flex:none}
+.star.on{color:var(--dot)}
+.vn2{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--glass);border:1px solid var(--line);font-size:18px}
+[data-skin=dot] .dk .ph,[data-skin=dot] .dcard .stk i{filter:grayscale(1) contrast(1.1)}
+[data-skin=dot] .dk .ph h3{font-family:Doto,monospace;font-weight:900;letter-spacing:0}
+[data-skin=dot] .dacts .yes,[data-skin=dot] .seg2 button.on{background:var(--dot);color:#fff}
+[data-skin=dot] .dflt .loc.on,[data-skin=dot] .dcard .go{background:#f5f5f5;color:#000}
 @media(max-height:640px){.hero .n{font-size:48px}.fc .art{height:120px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -253,6 +301,7 @@ nav.tabs button.on .cnt{display:none}
         <button data-s="near">До 50 км</button>
         <button data-s="saved">Сохранённые</button>
       </div>
+      <div id="discBox"></div>
       <div id="newBox"><h2>Новое за неделю</h2><div class="rail" id="rail"></div></div>
       <h2 style="margin-top:28px"><span id="listT">Концерты</span><span class="grp" id="grp"><button data-g="date" class="on">По датам</button><button data-g="genre">По жанрам</button></span></h2>
       <div id="months"></div>
@@ -275,6 +324,14 @@ nav.tabs button.on .cnt{display:none}
     </section>
 
     <section class="view" id="v-artists">
+      <div class="seg2" id="artSeg"><button data-as="art" class="on">Артисты</button><button data-as="ven">Залы</button></div>
+      <div id="venPane" style="display:none">
+        <div class="hero" style="padding-bottom:10px"><div class="k">Слежу за залами</div><div class="n" id="venN">0<i>.</i></div><div class="s">Вся афиша любимых залов в ленте и уведомление о каждом новом концерте</div></div>
+        <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="vq" placeholder="Найти зал" aria-label="Поиск зала"></div>
+        <h2><span>Залы города, где больше всего концертов</span></h2>
+        <div id="venList"></div>
+      </div>
+      <div id="artPane">
       <div class="hero" style="padding-bottom:10px">
         <div class="k">Слежу за артистами</div>
         <div class="n" id="artN">0<i>.</i></div>
@@ -284,6 +341,7 @@ nav.tabs button.on .cnt{display:none}
       <button class="addb" id="openBub"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="9" r="5"/><circle cx="17" cy="15" r="4"/><circle cx="7" cy="19" r="2"/></svg>Добавить артистов пузырями</button>
       <h2><span>По тому, сколько слушаешь</span></h2>
       <div id="artList"></div>
+      </div>
     </section>
 
     <section class="view" id="v-inbox">
@@ -342,6 +400,12 @@ nav.tabs button.on .cnt{display:none}
   <div class="bot"><div id="picked"></div>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="bq" placeholder="Нет нужного? Напиши имя и Enter" aria-label="Добавить артиста по имени"></div>
   <button class="big pri" id="bubOk">Готово</button></div>
+</div>
+<div id="disc"><div class="aura"></div>
+  <div class="top"><div style="display:flex;justify-content:space-between;align-items:center"><span class="sub" id="dCnt"></span><button class="hb" id="dX" aria-label="Закрыть">×</button></div>
+  <h1>Открытия недели<i>.</i></h1><p class="sub" id="dSub">Небольшие концерты рядом, похожие на то, что ты слушаешь</p>
+  <div class="dflt"><div class="sz"><div><span>Размер</span><b id="szL"></b></div><input type="range" id="sz" min="0" max="4" step="1" value="3" aria-label="Размер артиста: от подвалов до стадионов"><div><span>подвалы</span><span>стадионы</span></div></div><button class="loc" id="loc">Местная сцена</button></div></div>
+  <div id="deck"></div>
 </div>
 <div id="ob"><div class="aura"></div><div class="in" id="obIn"></div></div>
 
@@ -435,18 +499,18 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");c
 
 function feed(){
   const list=EV.filter(e=>inScope(e)).sort((a,b)=>D(a.d)-D(b.d));
-  const n=list.length;
+  const n=list.filter(e=>!e.vf).length,nv=list.length-n;discBox();
   $("#heroN").innerHTML=n+"<i>.</i>";
   $("#heroK").textContent=st.scope=="saved"?plural(n,["Сохранённый концерт","Сохранённых концерта","Сохранённых концертов"]):plural(n,["Концерт твоих артистов","Концерта твоих артистов","Концертов твоих артистов"]);
-  $("#heroS").textContent=({all:NATIVE?"в радиусе "+$("#rad").value+" км от "+HOME.name:"в Испании и рядом",month:"до конца "+MONG[TODAY.getMonth()],near:"в радиусе 50 км от "+(HOME.name=="Мадрид"?"Мадрида":HOME.name),saved:"ты отметил «Сохранить» или «Иду»"})[st.scope];
+  $("#heroS").textContent=({all:NATIVE?"в радиусе "+$("#rad").value+" км от "+HOME.name:"в Испании и рядом",month:"до конца "+MONG[TODAY.getMonth()],near:"в радиусе 50 км от "+(HOME.name=="Мадрид"?"Мадрида":HOME.name),saved:"ты отметил «Сохранить» или «Иду»"})[st.scope]+(nv&&st.scope!="saved"?" · ещё "+nv+" в любимых залах":"");
   $("#grp").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.g==st.group));
   $("#listT").textContent=({all:"Все концерты",month:"В этом месяце",near:"До 50 км",saved:"Сохранённые"})[st.scope];
   const nw=EV.filter(e=>e.new&&!e.other).sort((a,b)=>b.id-a.id);
   $("#newBox").style.display=nw.length&&st.scope!="saved"?"":"none";
-  const lk=EV.filter(e=>e.other).sort((a,b)=>D(a.d)-D(b.d));
-  $("#likeRail").innerHTML=lk.map(e=>{const a=A(e.a),d=D(e.d);return `<div class="fc sm" style="position:relative"><button data-e="${e.id}" style="display:block;width:100%;text-align:left"><div class="art" style="background:${g(a.c)}"><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(a.h)}</div></button><button class="like" data-follow="${esc(e.a)}">+ Следить</button></div>`}).join("")||`<div class="empty" style="padding:10px 20px">Подписался на всех, кого мы советовали.</div>`;
+  const lk=EV.filter(e=>e.other&&!e.disco).sort((a,b)=>D(a.d)-D(b.d)).concat(EV.filter(e=>e.disco&&e.other&&!st.dseen[e.id]&&!NOPE.has(e.a)).slice(0,6)).slice(0,14);
+  $("#likeRail").innerHTML=lk.map(e=>{const a=A(e.a)||{c:hashC(e.a),h:e.why||""},d=D(e.d);return `<div class="fc sm" style="position:relative"><button data-e="${e.id}" style="display:block;width:100%;text-align:left"><div class="art" style="background:${g(a.c)}"><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(a.h)}</div></button><button class="like" data-follow="${esc(e.a)}">+ Следить</button></div>`}).join("")||`<div class="empty" style="padding:10px 20px">Подписался на всех, кого мы советовали.</div>`;
   $("#likeRail").previousElementSibling.style.display=lk.length?"":"none";$("#likeRail").style.display=lk.length?"":"none";
-  $("#rail").innerHTML=nw.map(e=>{const a=A(e.a),d=D(e.d);return `<button class="fc" data-e="${e.id}"><div class="art" style="background:${g(a.c)}"><em class="new">Новое</em><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(e.v)}</div></button>`}).join("");
+  $("#rail").innerHTML=nw.map(e=>{const a=A(e.a)||{c:hashC(e.a),h:""},d=D(e.d);return `<button class="fc" data-e="${e.id}"><div class="art" style="background:${g(a.c)}"><em class="new">Новое</em><span>${esc(e.a)}</span></div><div class="meta"><b>${d.getDate()} ${MON[d.getMonth()]} · ${esc(e.c)}</b>${esc(e.v)}</div></button>`}).join("");
   const by={};
   if(st.group=="genre"){list.forEach(e=>(by[gOf(e)]=by[gOf(e)]||[]).push(e));
     $("#months").innerHTML=Object.keys(GEN).filter(k=>by[k]).map(k=>`<h2><span><i class="gd" style="background:${GEN[k][1]}"></i>${GEN[k][0]}</span><span>${by[k].length}</span></h2><div class="list">${by[k].map(row).join("")}</div>`).join("")}
@@ -455,7 +519,7 @@ function feed(){
   if(!list.length)$("#months").innerHTML=`<div class="empty">${st.scope=="saved"?"Сохраняй концерты кнопкой ♡, они появятся здесь.":"Пока ничего. Как только появится анонс, пришлём уведомление."}</div>`;
 }
 function row(e){const a=A(e.a)||{s:[],gn:"other",c:0,h:""},d=D(e.d);
-  const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">Похоже на твоих</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
+  const tag=e.other&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">${e.disco?"Открытие":"Похоже на твоих"}</span>`:e.vf&&!st.going[e.id]&&!st.saved[e.id]?`<span class="pill">★ Любимый зал</span>`:st.going[e.id]?`<span class="pill red">Иду</span>`:st.saved[e.id]?`<span class="pill red">♥ Сохранено</span>`:e.low?`<span class="pill red">Мало билетов</span>`:e.new?`<span class="pill red">Новое</span>`:`<span class="pill">${esc(e.p)}</span>`;
   return `<button class="ev" data-e="${e.id}"><div class="d"><b>${d.getDate()}</b><small>${WD[d.getDay()]}</small></div><div class="t"><b>${esc(e.a)}</b><small><i class="gd" style="background:${(GEN[a.gn]||GEN.other)[1]}"></i>${esc(e.v)} · ${esc(e.c)}</small></div><div class="r">${tag}${srcHtml(a.s)}</div></button>`}
 
 function artists(){
@@ -524,16 +588,16 @@ function mapView(){
   $("#mList").innerHTML=list.map(row).join("")||`<div class="empty">Ничего не нашли. Попробуй «Все концерты» или другие даты.</div>`;
   $("#mqx").style.display=$("#mq").value?"":"none";
 }
-function all(){feed();artists();inbox();me();mapView()}
+function all(){feed();artists();inbox();me();mapView();if(aSeg=="ven")venues()}
 
 function open(id){
   const e=EV.find(x=>x.id==id);if(!e)return;const a=A(e.a)||{s:[],c:0,h:"",gn:"other"},d=D(e.d);
-  if(NATIVE)markRead(id);
+  cur0=id;if(NATIVE)markRead(id);
   INB.forEach(i=>{if(i.e==id)i.u=0});inbox();
   $("#sheet").innerHTML=`<div class="cov" style="background:${g(a.c)}"><i class="grab"></i><button class="x" id="close" aria-label="Закрыть">×</button><h3>${esc(e.a)}</h3></div>
   <div class="sb"><dl class="kv"><dt>Когда</dt><dd>${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}${e.noTime?"":", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}${e.resched?" · перенесён":""}</dd><dt>Где</dt><dd>${esc(e.v)}, ${esc(e.c)}</dd><dt>Билеты</dt><dd>${esc(e.p)}${e.low?" · <span style='color:var(--dot)'>осталось мало</span>":""}</dd>${e.pre?`<dt>Продажа</dt><dd>${esc(e.pre)}</dd>`:""}</dl>
-  <div class="why">Почему ты это видишь: <b>${esc(a.h)}</b>${a.s.length?" · "+a.s.map(s=>SRC[s]).join(", "):""}</div>
-  <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}</div></div>`;
+  <div class="why">Почему ты это видишь: <b>${esc(e.vf&&!ART.some(x=>x.n===e.a)?"концерт в зале «"+e.v+"», за которым ты следишь":e.why||a.h)}</b>${a.s.length?" · "+a.s.map(s=>SRC[s]).join(", "):""}${e.listeners>=0&&e.listeners!=null?" · "+fmtL(e.listeners):""}</div>
+  <div class="acts"><button class="big pri" id="tix">Купить билеты</button><button class="big ${st.saved[id]?"going":""}" id="sv">${st.saved[id]?"♥ Сохранено":"♡ Сохранить"}</button><button class="big ${st.going[id]?"going":""}" id="go">${st.going[id]?"Иду ✓":"Иду"}</button><button class="big" id="cal">В календарь</button>${e.pre?`<button class="big" id="rem">Напомнить о продаже</button>`:`<button class="big" id="shr">Позвать друга</button>`}${e.disco?`<button class="big" data-play="${esc(e.a)}" id="pv" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Послушать 30 секунд</button>`:""}${e.other?`<button class="big" id="fl" style="grid-column:1/-1">+ Следить за ${esc(e.a)}</button>`:""}${e.v?`<button class="big ${VF.has(e.v)?"going":""}" data-vf="${esc(e.v)}" style="grid-column:1/-1">${VF.has(e.v)?"★ Следишь за залом":"☆ Следить за залом «"+esc(e.v)+"»"}</button>`:""}</div></div>`;
   $("#scrim").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
   $("#close").onclick=close;
   $("#go").onclick=()=>{st.going[id]=!st.going[id];save();open(id);feed();mapView();toast(st.going[id]?"Напомним накануне":"Убрали из планов")};
@@ -542,9 +606,11 @@ function open(id){
   const r=$("#rem");if(r)r.onclick=()=>NATIVE?SP.addToCalendar({title:"Продажа билетов: "+e.a,start:e.saleTs||D(e.d).getTime(),location:e.url||"",url:e.url||""}).catch(()=>{}):toast("Напомним за 15 минут");
   $("#sv").onclick=()=>{st.saved[id]=!st.saved[id];save();open(id);feed();mapView();toast(st.saved[id]?"Сохранили":"Убрали из сохранённых")};
   const sh=$("#shr");if(sh)sh.onclick=()=>NATIVE?Capacitor.Plugins.Share.share({title:e.a,text:`${e.a} — ${e.v}, ${e.c}, ${d.getDate()} ${MONG[d.getMonth()]}. Пойдём?`,url:e.url||undefined}).catch(()=>{}):toast("Ссылка на концерт скопирована");
+  const pv=$("#pv");if(pv)pv.onclick=ev=>{ev.stopPropagation();if(auFor===e.a&&!AU.paused)stopAudio();else dzLoad(e).then(p=>{if(!p)return toast("Отрывок не загрузился");AU.src=p.url;auFor=e.a;AU.play().then(playIcons).catch(()=>{})})};
   const fl=$("#fl");if(fl)fl.onclick=()=>{follow(e.a,"добавлен из рекомендаций");all();open(id);toast("Следим за «"+e.a+"»")};
 }
-function close(){$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
+let cur0=null;
+function close(){if(!$("#disc").classList.contains("on")&&auFor)stopAudio();$("#scrim").classList.remove("on");$("#sheet").classList.remove("on")}
 
 function push(e,title,text){
   const p=$("#push");
@@ -645,13 +711,154 @@ $("#themes").onclick=e=>{const b=e.target.closest("[data-th]");if(b)theme(b.data
 theme(st.theme);
 addEventListener("keydown",e=>{if(e.key=="Escape")close()});
 
+/* ================= Нишевое: «Открытия недели» и любимые залы ================= */
+const SZ=[[5e3,"подвалы","до 5 тыс. слушателей"],[3e4,"клубы","до 30 тыс."],[15e4,"залы","до 150 тыс."],[1e6,"большие залы","до 1 млн"],[Infinity,"все","любой размер"]];
+const fmtL=n=>n<0?"мало данных":n>=1e6?(n/1e6).toFixed(1).replace(".0","").replace(".",",")+" млн слушателей":n>=1e3?Math.round(n/1e3)+" тыс. слушателей":n+" слушателей";
+let DISCO=[
+ {id:"d1",a:"Rusos Blancos",d:"2027-01-15T21:00",v:"Sala El Sol",c:"Мадрид",listeners:38e3,tags:["indie pop","spanish indie","jangle pop"],local:1,why:"похоже на Carolina Durante"},
+ {id:"d2",a:"Biznaga",d:"2027-01-22T21:30",v:"Siroco",c:"Мадрид",listeners:21e3,tags:["post-punk","punk","spanish"],local:1,why:"похоже на Viagra Boys"},
+ {id:"d3",a:"Cariño",d:"2027-02-05T20:30",v:"Fotomatón",c:"Мадрид",listeners:64e3,tags:["indie pop","twee","madrid"],local:1,why:"похоже на Carolina Durante"},
+ {id:"d4",a:"Lebanon Hanover",d:"2027-01-30T21:00",v:"Sala Copérnico",c:"Мадрид",listeners:240e3,tags:["darkwave","post-punk","coldwave"],local:0,why:"похоже на Molchat Doma"},
+ {id:"d5",a:"Alcalá Norte",d:"2027-02-12T21:00",v:"Wurlitzer Ballroom",c:"Мадрид",listeners:52e3,tags:["post-punk","indie rock","madrid"],local:1,why:"похоже на Fontaines D.C."},
+ {id:"d6",a:"Mourn",d:"2027-02-19T20:30",v:"Café La Palma",c:"Мадрид",listeners:27e3,tags:["indie rock","garage","catalan"],local:1,why:"похоже на Wet Leg"},
+ {id:"d7",a:"Shame",d:"2027-03-02T21:00",v:"Sala Clamores",c:"Мадрид",listeners:310e3,tags:["post-punk","punk","british"],local:0,why:"похоже на IDLES"},
+ {id:"d8",a:"Depresión Sonora",d:"2027-01-09T21:30",v:"Villanos",c:"Мадрид",listeners:4e3,tags:["darkwave","synth","spanish"],local:1,why:"похоже на Molchat Doma"},
+ {id:"d9",a:"Repion",d:"2027-02-26T21:00",v:"Moby Dick Club",c:"Мадрид",listeners:3e3,tags:["indie rock","grunge","basque"],local:1,why:"теги: indie rock, grunge"},
+ {id:"d10",a:"Hinds",d:"2027-03-13T21:00",v:"Sala El Sol",c:"Мадрид",listeners:180e3,tags:["garage rock","indie","madrid"],local:1,why:"похоже на The Strokes"}
+].map(e=>({...e,sc:"city",p:"билеты",other:1,disco:1,c:"Мадрид",dl:e.d.slice(0,10)}));
+const VDEMO={"Sala El Sol":[-3.7019,40.4196,24],"Siroco":[-3.7066,40.4250,19],"Wurlitzer Ballroom":[-3.7036,40.4205,17],"Villanos":[-3.7030,40.4253,15],"Fotomatón":[-3.7018,40.4229,12],"Café La Palma":[-3.7067,40.4269,14],"Sala Clamores":[-3.7016,40.4318,11],"Sala Copérnico":[-3.6716,40.4277,9],"Moby Dick Club":[-3.6900,40.4480,13],"La Riviera":[-3.7206,40.4139,8],"Sala But":[-3.7068,40.4260,10],"Teatro Eslava":[-3.7040,40.4171,7]};
+let VENUES=Object.keys(VDEMO).map(n=>({n,lon:VDEMO[n][0],lat:VDEMO[n][1],cnt:VDEMO[n][2]}));
+const VEV=[
+ {id:"v1",a:"Ginebras",d:"2027-01-17T21:00",v:"Sala El Sol"},{id:"v2",a:"Los Punsetes",d:"2027-02-03T21:00",v:"Sala El Sol"},
+ {id:"v3",a:"La Paloma",d:"2027-01-24T21:30",v:"Siroco"},{id:"v4",a:"Triángulo de Amor Bizarro",d:"2027-02-14T21:00",v:"Wurlitzer Ballroom"},
+ {id:"v5",a:"Shego",d:"2027-01-28T21:00",v:"Villanos"},{id:"v6",a:"Mujeres",d:"2027-03-05T21:00",v:"Café La Palma"}
+].map(e=>({...e,c:"Мадрид",sc:"city",p:"билеты",vf:1}));
+DISCO.concat(VEV).forEach(e=>{if(VDEMO[e.v])VEN[e.v]=VDEMO[e.v].slice(0,2)});
+let VF=new Set(st.vf||[]),NOPE=new Set(st.nope||[]);
+st.dseen=st.dseen||{};if(st.sz==null)st.sz=3;
+function discOTH(){OTH=OTH.filter(o=>!o.disco);DISCO.forEach(e=>{if(!OTH.some(o=>o.n===e.a)&&!ART.some(a=>a.n===e.a))OTH.push({n:e.a,gn:e.local?"es":genreOf((e.tags||[]).join(" ")+" "+(e.genre||"")),s:[],h:e.why||"похоже на твоих артистов",c:hashC(e.a),disco:1})})}
+function mixDemo(){EV=EV.filter(e=>!e.disco&&!e.vf).concat(DISCO.filter(e=>!NOPE.has(e.a)).map(e=>({...e,other:ART.some(a=>a.n===e.a)?0:1}))).concat(VEV.filter(e=>VF.has(e.v)));discOTH()}
+const dPass=e=>!NOPE.has(e.a)&&(e.listeners==null||e.listeners<0||e.listeners<=SZ[st.sz][0])&&(!st.loc||e.local);
+const deckList=()=>DISCO.filter(e=>dPass(e)&&!st.dseen[e.id]&&D(e.d)>=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate()));
+const avatar=(e,i)=>{const p=PIC[e.a]||e.pic;return p?`<i style="background-image:url('${esc(p)}')"></i>`:`<i style="background:${g(hashC(e.a))}">${esc(ini(e.a))}</i>`};
+function discBox(){
+  const l=deckList(),el=$("#discBox");if(!el)return;
+  if(!DISCO.length){el.innerHTML="";return}
+  const names=l.slice(0,2).map(e=>e.a);
+  el.innerHTML=`<button class="dcard" id="openDisc"><span class="stk">${(l.length?l:DISCO).slice(0,3).map(avatar).join("")}</span><span><b>Открытия недели</b><small>${l.length?esc(names.join(", "))+(l.length>2?" и ещё "+(l.length-2):""):"Всё послушал. Новые — в понедельник"}</small></span><span class="go"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></span></button>`;
+}
+/* отрывки Deezer: в приложении через нативный fetch, в демо через JSONP */
+const PIC={},PRE={};
+function dz(path){
+  if(NATIVE)return fetch("https://api.deezer.com/"+path).then(r=>r.json());
+  return new Promise((ok,no)=>{const cb="dzcb"+Math.random().toString(36).slice(2),s=document.createElement("script");
+    const t=setTimeout(()=>{cleanup();no(new Error("timeout"))},6000);
+    const cleanup=()=>{clearTimeout(t);delete window[cb];s.remove()};
+    window[cb]=d=>{cleanup();ok(d)};s.onerror=()=>{cleanup();no(new Error("net"))};
+    s.src="https://api.deezer.com/"+path+(path.includes("?")?"&":"?")+"output=jsonp&callback="+cb;document.head.appendChild(s)});
+}
+async function dzLoad(e){
+  if(PRE[e.a]!==undefined)return PRE[e.a];
+  try{let id=e.dzid;
+    if(!id){const r=await dz("search/artist?limit=5&q="+encodeURIComponent(e.a));const k=nkey(e.a),h=(r.data||[]).find(x=>nkey(x.name)==k)||(r.data||[])[0];if(!h)throw 0;id=h.id;if(h.picture_medium)PIC[e.a]=PIC[e.a]||h.picture_xl||h.picture_big||h.picture_medium}
+    const t=await dz("artist/"+id+"/top?limit=3");const tr=(t.data||[]).find(x=>x.preview);
+    PRE[e.a]=tr?{url:tr.preview,t:tr.title}:null}catch(_){PRE[e.a]=null}
+  return PRE[e.a];
+}
+const nkey=s=>String(s||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/&/g,"and").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/^the /,"");
+const AU=new Audio();AU.preload="none";let auFor=null;
+AU.addEventListener("timeupdate",()=>{const r=document.querySelector(".play .ring circle");if(r&&AU.duration)r.style.strokeDashoffset=String(188*(1-AU.currentTime/AU.duration))});
+AU.addEventListener("ended",()=>{auFor=null;playIcons()});
+function stopAudio(){AU.pause();auFor=null;playIcons()}
+function playIcons(){$$("[data-play]").forEach(b=>{const on=auFor===b.dataset.play&&!AU.paused;b.querySelector("svg.ic").innerHTML=on?'<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>':'<path d="M7 4v16l13-8z"/>'})}
+async function play(e,quiet){
+  if(auFor===e.a&&!AU.paused){stopAudio();return}
+  const p=await dzLoad(e);
+  if(!p){if(!quiet)toast(NATIVE?"Отрывка нет в Deezer":"Отрывок не загрузился");return}
+  if(!$("#disc").classList.contains("on")&&quiet)return;
+  AU.src=p.url;auFor=e.a;AU.play().then(playIcons).catch(()=>{auFor=null;playIcons()});
+  const tk=document.querySelector(".dk .trk");if(tk&&cur&&cur.a===e.a)tk.textContent="▶ "+p.t+" · 30 сек из Deezer";
+}
+let cur=null;
+function openDisc(){$("#disc").classList.add("on");document.body.classList.add("dz");$("#loc").classList.toggle("on",!!st.loc);$("#sz").value=st.sz;deck(true)}
+function closeDisc(){stopAudio();$("#disc").classList.remove("on");document.body.classList.remove("dz");all()}
+function deck(autoplay){
+  const l=deckList(),D2=$("#deck");$("#szL").textContent=SZ[st.sz][2];
+  $("#dCnt").textContent=l.length?plural(l.length,["Осталось","Осталось","Осталось"])+" "+l.length:"";
+  cur=l[0]||null;
+  if(!cur){stopAudio();const tot=DISCO.filter(dPass).length;
+    D2.innerHTML=`<div class="empty" style="margin:auto 0;padding:40px 10px"><div style="font-size:44px;margin-bottom:8px">✓</div>${DISCO.length?tot?"Всё послушал. Новые открытия соберём к понедельнику.":"С такими фильтрами пусто. Сдвинь «Размер» вправо или выключи «Местную сцену».":NATIVE?"Открытия появятся после обновления афиши: нужен Last.fm, чтобы понять твой вкус.":""}
+     ${tot?`<br><button class="cbtn" style="margin-top:16px" id="dAgain">Пересмотреть ещё раз</button>`:""}</div>`;return}
+  const e=cur,d=D(e.d),pic=PIC[e.a]||e.pic;
+  D2.innerHTML=`<div class="dk" id="dk"><div class="ph" style="${pic?`background-image:url('${esc(pic)}')`:`background:${g(hashC(e.a))}`}"><span class="lst">${esc(fmtL(e.listeners==null?-1:e.listeners))}</span>${e.local?`<span class="lst lc">Местная сцена</span>`:""}<h3>${esc(e.a)}</h3>
+    <button class="play" data-play="${esc(e.a)}" aria-label="Слушать отрывок"><svg class="ring" viewBox="0 0 66 66"><circle cx="33" cy="33" r="30" fill="none" stroke="var(--dot)" stroke-width="4" stroke-dasharray="188" stroke-dashoffset="188"/></svg><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></button></div>
+    <div class="bd"><div class="when">${WD[d.getDay()]}, ${d.getDate()} ${MONG[d.getMonth()]}${e.noTime?"":", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}<small>${esc(e.v)}${e.c?" · "+esc(e.c):""}</small></div>
+    <div class="why2">Почему: <b>${esc(e.why||"похоже на твоих артистов")}</b></div>
+    ${e.tags&&e.tags.length?`<div class="tg">${e.tags.slice(0,4).map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}
+    <div class="trk">${PRE[e.a]?"▶ "+esc(PRE[e.a].t)+" · 30 сек из Deezer":PRE[e.a]===null?"Отрывка нет":"Нажми ▶, чтобы послушать 30 секунд"}</div></div></div>
+   <div class="dacts"><button class="no" data-dk="no" aria-label="Не моё">✕</button><button data-dk="save">♡ Сохранить</button><button class="yes" data-dk="go">Иду</button></div>
+   <div class="dsm" style="padding-bottom:18px"><button data-dk="more">Подробнее</button><button data-dk="skip">Потом</button><button data-dk="fol">+ Следить за артистом</button></div>`;
+  playIcons();swipe($("#dk"));
+  if(!pic)dzLoad(e).then(()=>{if(cur===e&&PIC[e.a]){const ph=$("#dk .ph");if(ph){ph.style.background="";ph.style.backgroundImage=`url('${PIC[e.a]}')`}discBox()}});
+  if(autoplay||auFor)play(e,true);
+}
+function dAct(kind){
+  const e=cur;if(!e)return;const card=$("#dk");
+  if(kind=="more"){stopAudio();open(e.id);return}
+  if(kind=="fol"){follow(e.a,"добавлен из открытий");toast("Следим за «"+e.a+"»");return}
+  st.dseen[e.id]=1;
+  if(kind=="no"){NOPE.add(e.a);st.nope=[...NOPE];if(NATIVE)SP.setSettings({nope:st.nope});else mixDemo();toast("Больше не покажем "+e.a)}
+  if(kind=="save"){st.saved[e.id]=1;toast("Сохранили. Он в «Сохранённых»")}
+  if(kind=="go"){st.going[e.id]=1;toast("Отлично! Напомним накануне")}
+  save();
+  if(card)card.classList.add(kind=="no"?"out-l":kind=="skip"?"out-u":"out-r");
+  setTimeout(()=>deck(!!auFor||kind!="no"),220);
+}
+function swipe(el){if(!el)return;let x0=null,dx=0;
+  el.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;x0=e.clientX;dx=0;el.style.transition="none";el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(x0==null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`});
+  const end=()=>{if(x0==null)return;x0=null;el.style.transition="";if(Math.abs(dx)>90){el.style.transform="";dAct(dx<0?"no":"save")}else el.style.transform=""};
+  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
+}
+$("#disc").addEventListener("click",e=>{
+  const p=e.target.closest("[data-play]");if(p&&cur){play(cur);return}
+  const b=e.target.closest("[data-dk]");if(b)return dAct(b.dataset.dk);
+  if(e.target.closest("#dX"))return closeDisc();
+  if(e.target.closest("#loc")){st.loc=!st.loc;save();$("#loc").classList.toggle("on",!!st.loc);deck();return}
+  if(e.target.closest("#dAgain")){DISCO.forEach(x=>{if(!st.saved[x.id]&&!st.going[x.id])delete st.dseen[x.id]});save();deck(true)}
+});
+$("#sz").oninput=e=>{st.sz=+e.target.value;save();deck()};
+/* любимые залы */
+let aSeg="art";
+function venues(){
+  const q=($("#vq")&&$("#vq").value||"").trim().toLowerCase();
+  const up=v=>EV.filter(e=>e.v===v.n).length;
+  const l=[...VENUES].sort((a,b)=>(VF.has(b.n)-VF.has(a.n))||b.cnt-a.cnt).filter(v=>!q||v.n.toLowerCase().includes(q));
+  $("#venN").innerHTML=VF.size+"<i>.</i>";
+  $("#venList").innerHTML=l.map(v=>`<div class="ar"><div class="vn2">${VF.has(v.n)?"★":"♪"}</div><div class="t"><b>${esc(v.n)}</b><small>${v.cnt} ${plural(v.cnt,["концерт","концерта","концертов"])} впереди${VF.has(v.n)?" · пришлём о новых":""}</small></div><button class="star ${VF.has(v.n)?"on":""}" data-vf="${esc(v.n)}" aria-label="Следить за залом ${esc(v.n)}">${VF.has(v.n)?"★":"☆"}</button></div>`).join("")
+    ||`<div class="empty">${VENUES.length?"Ничего не нашли":NATIVE?"Список залов появится после обновления афиши.":""}</div>`;
+}
+function toggleVenue(n){
+  if(VF.has(n))VF.delete(n);else VF.add(n);st.vf=[...VF];save();
+  if(NATIVE){SP.setSettings({venuesF:st.vf}).then(()=>{if(VF.has(n))nativeSync(true)})}else mixDemo();
+  toast(VF.has(n)?"Следим за «"+n+"»":"Больше не следим за «"+n+"»");
+  all();
+}
+function artSeg(s){aSeg=s;$$("#artSeg button").forEach(b=>b.classList.toggle("on",b.dataset.as==s));$("#artPane").style.display=s=="art"?"":"none";$("#venPane").style.display=s=="ven"?"":"none";if(s=="ven")venues()}
+document.addEventListener("click",e=>{
+  const v=e.target.closest("[data-vf]");if(v){toggleVenue(v.dataset.vf);if($("#sheet").classList.contains("on")&&cur0)open(cur0);return}
+  const a=e.target.closest("#artSeg button");if(a)return artSeg(a.dataset.as);
+  if(e.target.closest("#openDisc"))return openDisc();
+});
+$("#vq").oninput=venues;
+
 /* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
-const CITIES=[["Мадрид",40.4168,-3.7038],["Барселона",41.3874,2.1686],["Валенсия",39.4699,-0.3763],["Севилья",37.3891,-5.9845],["Бильбао",43.263,-2.935],["Малага",36.7213,-4.4214],["Сарагоса",41.6488,-0.8891],["Аликанте",38.3452,-0.481],["Пальма",39.5696,2.6502],["Лиссабон",38.7223,-9.1393],["Порту",41.1579,-8.6291]];
+const CITIES=[["Мадрид",40.4168,-3.7038,"28755-spain-madrid"],["Барселона",41.3874,2.1686,"28714-spain-barcelona"],["Валенсия",39.4699,-0.3763,"28802-spain-valencia"],["Севилья",37.3891,-5.9845,"34871-spain-seville"],["Бильбао",43.263,-2.935,"28716-spain-bilbao"],["Малага",36.7213,-4.4214,"71431-spain-malaga"],["Сарагоса",41.6488,-0.8891,"28809-spain-zaragoza"],["Аликанте",38.3452,-0.481,"34604-spain-alicante"],["Пальма",39.5696,2.6502,""],["Лиссабон",38.7223,-9.1393,"31802-portugal-lisbon"],["Порту",41.1579,-8.6291,"31805-portugal-porto"]];
 let S={};
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const hashC=n=>Math.abs([...n].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7))%10;
 function genreOf(tm){const t=(tm||"").toLowerCase();
-  if(/hip-hop|rap/.test(t))return"hh";if(/electronic|dance|techno|house/.test(t))return"el";if(/r&b|soul|funk|jazz|blues|reggae/.test(t))return"soul";
+  if(/hip-hop|rap/.test(t))return"hh";if(/electronic|dance|techno|house|synth|wave/.test(t))return"el";if(/r&b|soul|funk|jazz|blues|reggae/.test(t))return"soul";
   if(/latin|pop|flamenco/.test(t))return"pop";if(/rock|alternative|metal|punk|indie/.test(t))return"rock";return"other"}
 function fmtSale(iso){const d=new Date(iso);return isNaN(d)?"":`${d.getDate()} ${MON[d.getMonth()]}, ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`}
 function applyState(x){
@@ -661,16 +868,21 @@ function applyState(x){
   const today=new Date(TODAY.getFullYear(),TODAY.getMonth(),TODAY.getDate());
   const conv=(e,other)=>{const lat=+e.lat,lon=+e.lon,dist=isFinite(lat)&&lat?km(HOME.lat,HOME.lon,lat,lon):9999;
     const sale=e.presale&&new Date(e.presale)>TODAY?e.presale:e.sale&&new Date(e.sale)>TODAY?e.sale:null;
-    return {id:e.id,a:e.a,d:e.d,noTime:e.noTime,v:e.v||"",c:e.c||"",addr:e.addr,url:e.url,lat,lon,sc:dist<=50?"city":"all",
+    return {id:e.id,vf:e.vf,src:e.src,a:e.a,d:e.d,noTime:e.noTime,v:e.v||"",c:e.c||"",addr:e.addr,url:e.url,lat,lon,sc:dist<=50?"city":"all",
       p:e.min?("от "+Math.round(e.min)+" "+(e.cur=="EUR"?"€":e.cur||"")):"билеты",
       pre:sale?(sale===e.presale?"Предпродажа с ":"Продажа с ")+fmtSale(sale):"",saleTs:sale?new Date(sale).getTime():0,
       new:!other&&e.fs&&Date.now()-e.fs<7*864e5?1:0,other:other?1:0,resched:e.resched,gn:genreOf(e.genre),like:e.like}};
   EV=(x.events||[]).map(e=>conv(e,0)).concat((x.recs||[]).map(e=>conv(e,1))).filter(e=>D(e.d)>=today);
+  NOPE=new Set(x.nope||[]);st.nope=[...NOPE];VF=new Set(x.venuesF||[]);st.vf=[...VF];
+  VENUES=(x.venues||[]).map(v=>({n:v.n,cnt:v.cnt||0,lat:+v.lat,lon:+v.lon}));
+  const have=new Set(EV.map(e=>e.id)),mine=new Set((x.artists||[]).map(a=>a.n));
+  DISCO=(x.disco||[]).map(e=>({...conv(e,1),disco:1,listeners:e.listeners,tags:e.tags||[],local:e.local,why:e.why,pic:e.pic,dzid:e.dzid,genre:e.genre,other:mine.has(e.a)?0:1})).filter(e=>D(e.d)>=today);
+  DISCO.forEach(e=>{if(!have.has(e.id)&&!NOPE.has(e.a))EV.push(e)});
   const gnBy={};EV.forEach(e=>{if(e.gn!="other"&&!gnBy[e.a])gnBy[e.a]=e.gn});
   const poolG=n=>Object.keys(POOL).find(k=>POOL[k].includes(n));
   ART=(x.artists||[]).map(a=>({n:a.n,gn:gnBy[a.n]||poolG(a.n)||"other",s:/lf/.test(a.src)?["lf"]:[],plays:a.plays||0,
     h:a.plays?`${a.plays} ${plural(a.plays,["прослушивание","прослушивания","прослушиваний"])} в Last.fm`:"добавлен вручную",c:hashC(a.n)}));
-  OTH=[];EV.filter(e=>e.other).forEach(e=>{if(!OTH.some(o=>o.n===e.a))OTH.push({n:e.a,gn:gnBy[e.a]||e.gn,s:[],h:"похоже на "+(e.like||"твоих артистов"),c:hashC(e.a)})});
+  OTH=[];discOTH();EV.filter(e=>e.other).forEach(e=>{if(!OTH.some(o=>o.n===e.a))OTH.push({n:e.a,gn:gnBy[e.a]||e.gn,s:[],h:"похоже на "+(e.like||"твоих артистов"),c:hashC(e.a)})});
   const muted=new Set(x.muted||[]);st.bell={};ART.forEach(a=>st.bell[a.n]=!muted.has(a.n));
   INB=(x.inbox||[]).map(i=>({...i}));
   for(const k in CITY)delete CITY[k];for(const k in VEN)delete VEN[k];
@@ -678,7 +890,7 @@ function applyState(x){
   HOMEKEY=Object.keys(CITY).find(c=>km(HOME.lat,HOME.lon,CITY[c][1],CITY[c][0])<=50)||"";
   if(mp.zoom&&!HOMEKEY)mp.zoom=null;
   all();status();
-  if(x.openEvent)setTimeout(()=>open(x.openEvent),300);
+  if(x.openEvent)setTimeout(()=>x.openEvent=="disco"?openDisc():open(x.openEvent),300);
 }
 function status(){const el=$("#syncSt");if(!el)return;
   el.textContent=S.syncing?(S.progress||"Обновляем…"):S.lastError?"Ошибка: "+S.lastError:S.lastSync?"Обновлено "+ago(S.lastSync):"Ещё не обновлялось"}
@@ -697,6 +909,7 @@ me=function(){
   $("#svcCard").innerHTML=`
    <div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${S.lfUser?esc(S.lfUser)+" · "+ART.filter(a=>a.s.includes("lf")).length+" артистов":"YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lfUser?"ok":""}" id="edLf">${S.lfUser?"Изменить":"Подключить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Ключ добавлен":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey?"ok":""}" id="edTm">${S.tmKey?"Изменить":"Добавить"}</button></div>
+   <div class="row"><div class="logo-s" style="background:#f80046">sk</div><div class="t">Маленькие залы<small>${S.metro?"Songkick: вся афиша города"+(S.discoError?" · не удалось: "+esc(S.discoError):S.discoTs?" · "+ago(S.discoTs):""):"Для этого города нет афиши Songkick"}</small></div></div>
    <div class="row"><div class="t">Афиша<small id="syncSt"></small></div><button class="cbtn" id="syncBtn">Обновить</button></div>`;
   status();
   $("#cityRowWrap").style.display="block";$("#cityRowWrap").style.padding="12px 0 0";$("#cityRowWrap").innerHTML=`<div class="t" style="margin-bottom:10px">Город</div>`+cityRow();
@@ -725,7 +938,7 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("#ntSw")){S=await SP.setSettings({notify:S.notify===false});me();return}
   if(e.target.closest("#ntAsk")){await SP.requestNotifications();S=await SP.getState();me();return}
   if(e.target.closest("[data-k=quiet]")){SP.setSettings({quiet:!!st.nt.quiet});return}
-  const c=e.target.closest("[data-city]");if(c){const r=CITIES.find(x=>x[0]==c.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2]});applyState(S);if(!$("#ob").classList.contains("on"))nativeSync();else nativeOb(obN);return}
+  const c=e.target.closest("[data-city]");if(c){const r=CITIES.find(x=>x[0]==c.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2],metro:r[3]});applyState(S);if(!$("#ob").classList.contains("on"))nativeSync();else nativeOb(obN);return}
 });
 $("#rad").addEventListener("change",async e=>{if(!NATIVE)return;S=await SP.setSettings({radius:+e.target.value});nativeSync(true)});
 /* знакомство */
@@ -751,7 +964,7 @@ $("#ob").addEventListener("click",async e=>{
   if(!NATIVE)return;e.stopImmediatePropagation();
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.url)return Capacitor.Plugins.Browser.open({url:b.dataset.url});
-  if(b.dataset.city){const r=CITIES.find(x=>x[0]==b.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2]});HOME={name:r[0],lat:r[1],lon:r[2]};const t=$("#oT")&&$("#oT").value;nativeOb(2);if(t)$("#oT").value=t;return}
+  if(b.dataset.city){const r=CITIES.find(x=>x[0]==b.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2],metro:r[3]});HOME={name:r[0],lat:r[1],lon:r[2]};const t=$("#oT")&&$("#oT").value;nativeOb(2);if(t)$("#oT").value=t;return}
   if(b.id=="o1")return nativeOb(1);
   if(b.id=="o2"){S=await SP.setSettings({lfUser:$("#oU").value.trim(),lfKey:$("#oK").value.trim()});return nativeOb(2)}
   if(b.id=="oSkip"){nativeOb(2);openBub();return}
@@ -764,10 +977,11 @@ async function nativeInit(){
   const paint=()=>{const dk=document.documentElement.dataset.theme=="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
     SB&&SB.setStyle({style:dk?"DARK":"LIGHT"}).catch(()=>{});SB&&SB.setBackgroundColor({color:document.documentElement.dataset.skin?"#000000":dk?"#09090b":"#f2f2ef"}).catch(()=>{})};
   paint();new MutationObserver(paint).observe(document.documentElement,{attributes:true});
-  SP.addListener("openEvent",x=>{SP.getState().then(s=>{applyState(s);open(x.id)})});
+  SP.addListener("openEvent",x=>{SP.getState().then(s=>{applyState(s);x.id=="disco"?openDisc():open(x.id)})});
   Capacitor.Plugins.App.addListener("backButton",()=>{
     if($("#sheet").classList.contains("on"))return close();
     if($("#bub").classList.contains("on"))return closeBub();
+    if($("#disc").classList.contains("on"))return closeDisc();
     if(!$("#v-feed").classList.contains("on"))return show("feed");
     Capacitor.Plugins.App.minimizeApp();
   });
@@ -779,7 +993,7 @@ async function nativeInit(){
 }
 
 if(NATIVE){nativeInit()}else{
-all();
+mixDemo();all();
 const h=location.hash.slice(1);if(["feed","map","artists","inbox","me"].includes(h))show(h);
 if(!st.ob){ob();$("#ob").classList.add("on")}
 }
