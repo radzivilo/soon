@@ -47,7 +47,7 @@ public class Disco {
         JSONArray disco = new JSONArray();
     }
 
-    static Result run(SharedPreferences p, Map<String, JSONObject> artists, String lfKey, Set<String> tmDays) throws Exception {
+    static Result run(SharedPreferences p, Map<String, JSONObject> artists, Set<String> tmDays) throws Exception {
         Result res = new Result();
         String metro = p.contains("metro") ? p.getString("metro", "") : metroFor(p.getString("city", "Мадрид"));
         if (metro.isEmpty()) return res;
@@ -96,8 +96,9 @@ public class Disco {
         }
 
         // ---------- 4. вкус: похожие артисты и теги
-        if (lfKey.isEmpty() || artists.isEmpty()) return res;
-        JSONObject info = Engine.obj(p.getString("lfinfo", "{}"));
+        if (artists.isEmpty()) return res;
+        JSONObject info = Engine.obj(p.getString("tinfo", "{}"));
+        JSONObject dz = Engine.obj(p.getString("dz", "{}"));
         JSONObject sim = Engine.obj(p.getString("sim", "{}"));
         if (now - p.getLong("simTs", 0) > 3L * 86400000L || sim.length() == 0) {
             sim = new JSONObject();
@@ -107,9 +108,7 @@ public class Disco {
                 progress(p, "Учим твой вкус: " + k + " из 25");
                 double w = 1.0 - k / 40.0;
                 try {
-                    JSONObject r = Engine.get("https://ws.audioscrobbler.com/2.0/?method=artist.getsimilar&limit=50&autocorrect=1&format=json&api_key=" + Engine.enc(lfKey) + "&artist=" + Engine.enc(a.getString("n")));
-                    JSONArray sa = r.optJSONObject("similarartists") != null ? r.getJSONObject("similarartists").optJSONArray("artist") : null;
-                    if (sa == null) continue;
+                    JSONArray sa = Taste.similar(dz, a.getString("n"), 50, now);
                     for (int j = 0; j < sa.length(); j++) {
                         JSONObject s = sa.getJSONObject(j);
                         String sk2 = Engine.key(s.optString("name"));
@@ -127,7 +126,7 @@ public class Disco {
         int k = 0, lookups = 0;
         for (JSONObject a : artists.values()) {
             if (k++ >= 30) break;
-            JSONObject in = lfInfo(info, a.getString("n"), lfKey, now);
+            JSONObject in = Taste.info(info, dz, a.getString("n"), now, true);
             if (in == null) continue;
             JSONArray t = in.optJSONArray("tags");
             double w = 1.0 - k / 45.0;
@@ -148,10 +147,10 @@ public class Disco {
             String key = Engine.key(name);
             JSONObject s = sim.optJSONObject(key);
             JSONObject in = info.optJSONObject(key);
-            if (in == null && lookups < 140) {
+            if (in == null && lookups < 70) {
                 lookups++;
                 progress(p, "Слушаем незнакомых артистов: " + lookups);
-                in = lfInfo(info, name, lfKey, now);
+                in = Taste.info(info, dz, name, now, true);
             }
             double simScore = s != null ? Math.min(1.0, s.optDouble("s") / smax * 1.6) : 0;
             double tagScore = 0;
@@ -186,35 +185,28 @@ public class Disco {
         Collections.sort(ranked, (a, b) -> Double.compare(b.optDouble("score"), a.optDouble("score")));
 
         // ---------- 6. отрывки Deezer для лучших
-        JSONObject dz = Engine.obj(p.getString("dz", "{}"));
         for (int i = 0; i < Math.min(45, ranked.size()); i++) {
             JSONObject o = ranked.get(i);
-            String key = Engine.key(o.getString("a"));
-            JSONObject d = dz.optJSONObject(key);
-            if (d == null || now - d.optLong("ts") > 14L * 86400000L) {
-                progress(p, "Готовим отрывки: " + (i + 1));
-                d = new JSONObject().put("ts", now);
+            progress(p, "Готовим отрывки: " + (i + 1));
+            JSONObject d = Taste.deezer(dz, o.getString("a"), now);
+            if (d != null && !d.has("pv")) {
+                d.put("pv", 1);
                 try {
-                    JSONObject r = Engine.get("https://api.deezer.com/search/artist?limit=5&q=" + Engine.enc(o.getString("a")));
-                    JSONArray da = r.optJSONArray("data");
-                    JSONObject hit = null;
-                    for (int j = 0; da != null && j < da.length(); j++)
-                        if (Engine.key(da.getJSONObject(j).optString("name")).equals(key)) { hit = da.getJSONObject(j); break; }
-                    if (hit != null) {
-                        d.put("pic", hit.optString("picture_xl", hit.optString("picture_medium"))).put("fans", hit.optInt("nb_fan")).put("dzid", hit.optLong("id"));
-                        JSONObject top = Engine.get("https://api.deezer.com/artist/" + hit.optLong("id") + "/top?limit=1");
+                    {
+                        JSONObject hit = d;
+                        JSONObject top = Engine.get("https://api.deezer.com/artist/" + hit.optLong("dzid") + "/top?limit=1");
                         JSONArray ta = top.optJSONArray("data");
                         if (ta != null && ta.length() > 0) d.put("preview", ta.getJSONObject(0).optString("preview")).put("track", ta.getJSONObject(0).optString("title"));
                     }
                 } catch (Exception ignored) { }
-                dz.put(key, d);
             }
+            if (d == null) continue;
             for (String f : new String[] { "pic", "fans", "preview", "track", "dzid" }) if (d.has(f)) o.put(f, d.get(f));
         }
         for (int i = 0; i < Math.min(80, ranked.size()); i++) res.disco.put(ranked.get(i));
 
         // чистим кэши
-        p.edit().putString("lfinfo", trim(info, now, 45).toString()).putString("dz", trim(dz, now, 30).toString()).apply();
+        p.edit().putString("tinfo", trim(info, now, 45).toString()).putString("dz", trim(dz, now, 30).toString()).apply();
         return res;
     }
 
@@ -276,34 +268,6 @@ public class Disco {
             }
         } catch (Exception ignored) { }
         return out;
-    }
-
-    /** Слушатели и теги артиста из Last.fm (с кэшем). */
-    private static JSONObject lfInfo(JSONObject cache, String name, String lfKey, long now) {
-        String key = Engine.key(name);
-        JSONObject c = cache.optJSONObject(key);
-        if (c != null && now - c.optLong("ts") < 30L * 86400000L) return c;
-        try {
-            JSONObject r = Engine.get("https://ws.audioscrobbler.com/2.0/?method=artist.getinfo&autocorrect=1&format=json&api_key=" + Engine.enc(lfKey) + "&artist=" + Engine.enc(name));
-            JSONObject a = r.optJSONObject("artist");
-            JSONObject o = new JSONObject().put("ts", now);
-            if (a != null) {
-                JSONObject stats = a.optJSONObject("stats");
-                o.put("listeners", stats != null ? stats.optInt("listeners") : 0);
-                JSONArray tags = new JSONArray();
-                JSONObject tg = a.optJSONObject("tags");
-                JSONArray tl = tg != null ? tg.optJSONArray("tag") : null;
-                for (int i = 0; tl != null && i < tl.length(); i++) {
-                    String t = tl.getJSONObject(i).optString("name").toLowerCase().trim();
-                    if (!t.isEmpty() && !JUNK.contains(t)) tags.put(t);
-                }
-                o.put("tags", tags);
-            } else o.put("listeners", 0).put("tags", new JSONArray());
-            cache.put(key, o);
-            return o;
-        } catch (Exception e) {
-            return null;
-        }
     }
 
     /** MusicEvent из JSON-LD Songkick → наш формат. */

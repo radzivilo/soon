@@ -50,6 +50,7 @@ public class SoonPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("lfUser", p.getString("lfUser", ""));
         o.put("lfKey", p.getString("lfKey", ""));
+        o.put("lbUser", p.getString("lbUser", ""));
         o.put("tmKey", p.getString("tmKey", ""));
         o.put("slKey", p.getString("slKey", ""));
         o.put("city", p.getString("city", "Мадрид"));
@@ -92,9 +93,10 @@ public class SoonPlugin extends Plugin {
     @PluginMethod
     public void setSettings(PluginCall call) {
         SharedPreferences.Editor e = Engine.prefs(getContext()).edit();
-        for (String k : new String[] { "lfUser", "lfKey", "tmKey", "city", "slKey" }) {
+        for (String k : new String[] { "lfUser", "lfKey", "lbUser", "tmKey", "city", "slKey" }) {
             if (call.getData().has(k)) e.putString(k, call.getString(k, "").trim());
         }
+        if (call.getData().has("lbUser")) e.putLong("simTs", 0).putBoolean("discoForce", true);
         if (call.getData().has("lat")) e.putLong("lat", Double.doubleToLongBits(call.getDouble("lat", 40.4168)));
         if (call.getData().has("lon")) e.putLong("lon", Double.doubleToLongBits(call.getDouble("lon", -3.7038)));
         if (call.getData().has("radius")) e.putInt("radius", call.getInt("radius", 600));

@@ -438,7 +438,7 @@ const MONF=["Январь","Февраль","Март","Апрель","Май","
 const WD=["вс","пн","вт","ср","чт","пт","сб"];
 const GR=[["#ff7a59","#b6a9ff"],["#5b9cf5","#a3e6cf"],["#c27ce8","#ffbf9e"],["#1a1a1e","#ff6a48"],["#45c9c4","#5b9cf5"],["#f5a05f","#f06f9c"],["#7f90f2","#2d2d35"],["#3fb87a","#eec04a"],["#ec6a6a","#9b84f0"],["#222","#7a7a85"]];
 const g=i=>`linear-gradient(135deg,${GR[i%GR.length][0]},${GR[i%GR.length][1]})`;
-const SRC={sp:"Spotify",yt:"YouTube Music",am:"Apple Music",lf:"Last.fm"};
+const SRC={sp:"Spotify",yt:"YouTube Music",am:"Apple Music",lf:"Last.fm",lb:"ListenBrainz"};
 const GEN={rock:["Рок и инди","#5b9cf5"],el:["Электроника","#c27ce8"],hh:["Хип-хоп","#f5a05f"],pop:["Поп и латино","#f06f9c"],soul:["Соул и психоделия","#2fb3ae"],es:["Испанская сцена","#e0a922"],other:["Другое","#9a9aa2"]};
 const POOL={rock:["The Strokes","IDLES","Big Thief","Phoenix","Interpol","The Smile","Turnstile","Yard Act","Shame","Black Country, New Road","Bombay Bicycle Club","Mitski","Beach House","Parcels"],
 el:["Four Tet","Caribou","Floating Points","Moderat","Röyksopp","Disclosure","Overmono","Peggy Gou","Bicep","Daft Punk","Justice","Aphex Twin"],
@@ -504,7 +504,7 @@ ART.forEach(a=>{if(!(a.n in st.bell))st.bell[a.n]=1});
 const save=()=>{try{localStorage.setItem("soon_demo_v1",JSON.stringify(st))}catch(e){}};
 const D=s=>new Date(s);
 const ini=n=>n.replace(/[^\p{L} ]/gu,"").split(" ").map(w=>w[0]).slice(0,2).join("");
-const srcHtml=s=>`<span class="src">${s.map(k=>`<i class="${k}" title="${SRC[k]}">${({sp:"S",yt:"▶",am:"♪",lf:"fm"})[k]}</i>`).join("")}</span>`;
+const srcHtml=s=>`<span class="src">${s.map(k=>`<i class="${k}" title="${SRC[k]}">${({sp:"S",yt:"▶",am:"♪",lf:"fm",lb:"lb"})[k]}</i>`).join("")}</span>`;
 const plural=(n,f)=>f[(n%10==1&&n%100!=11)?0:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?1:2];
 const inScope=e=>st.scope=="saved"?(st.saved[e.id]||st.going[e.id]):(!e.other&&(st.scope=="all"||(st.scope=="near"?e.sc=="city":D(e.d)<new Date(TODAY.getFullYear(),TODAY.getMonth()+1,1))));
 const gOf=e=>(A(e.a)||{}).gn||"other",inGen=e=>!st.genre||gOf(e)===st.genre;
@@ -542,7 +542,7 @@ function artists(){
   const q=$("#q").value.trim().toLowerCase();
   const raw=$("#q").value.trim(),on=NATIVE?[...ART].sort((a,b)=>b.plays-a.plays):ART.filter(a=>!a.s.length||a.s.some(s=>st.svc[s]));
   $("#artN").innerHTML=(NATIVE?on.length:on.length*11+4)+"<i>.</i>";
-  $("#srcStat").innerHTML=NATIVE?[[ART.filter(a=>a.s.includes("lf")).length,"из Last.fm"],[ART.filter(a=>!a.plays).length,"вручную"],[new Set(EV.filter(e=>!e.other).map(e=>e.a)).size,"с концертами"]].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join(""):Object.keys(SRC).filter(k=>k!="lf").map(k=>{const c=ART.filter(a=>a.s.includes(k)).length*13+(k=="sp"?11:k=="yt"?5:2);return `<div><b>${st.svc[k]?c:"—"}</b><small>${SRC[k]}</small></div>`}).join("");
+  $("#srcStat").innerHTML=NATIVE?[[ART.filter(a=>a.plays).length,"из прослушиваний"],[ART.filter(a=>!a.plays).length,"вручную"],[new Set(EV.filter(e=>!e.other).map(e=>e.a)).size,"с концертами"]].map(([n,t])=>`<div><b>${n}</b><small>${t}</small></div>`).join(""):Object.keys(SRC).filter(k=>k!="lf"&&k!="lb").map(k=>{const c=ART.filter(a=>a.s.includes(k)).length*13+(k=="sp"?11:k=="yt"?5:2);return `<div><b>${st.svc[k]?c:"—"}</b><small>${SRC[k]}</small></div>`}).join("");
   const l=on.filter(a=>a.n.toLowerCase().includes(q));
   $("#artList").innerHTML=l.map(a=>{const c=EV.filter(e=>e.a===a.n).length;return `<div class="ar"><div class="av" style="background:${g(a.c)}">${esc(ini(a.n))}</div><div class="t"><b>${esc(a.n)}</b><small>${c?c+" "+plural(c,["концерт","концерта","концертов"])+" · ":""}${esc(a.h)}</small></div>${srcHtml(a.s)}<button class="bell ${st.bell[a.n]?"on":""}" data-b="${esc(a.n)}" aria-label="Уведомления об артисте ${esc(a.n)}"><svg viewBox="0 0 24 24" fill="${st.bell[a.n]?"currentColor":"none"}" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none"/></svg></button></div>`}).join("")
    +(q&&!l.length?`<div class="empty">«${esc(raw)}» нет среди твоих артистов.<br><button class="cbtn" style="margin-top:12px" id="addA">Следить за «${esc(raw)}»</button></div>`:"");
@@ -552,7 +552,7 @@ function inbox(){
   $("#inN").innerHTML=u+"<i>.</i>";$("#tabDot").style.display=u?"":"none";
   $("#inList").innerHTML=diaryPrompts()+(INB.length||asked().length?"":`<div class="empty">Здесь появятся анонсы новых концертов.</div>`)+INB.map(i=>`<button class="nt ${i.u?"unread":""}" data-e="${i.e}"><div class="ic">${i.ic}</div><div><b>${esc(i.t)}</b><p>${esc(i.x)}</p><p style="font-size:12px;margin-top:6px">${esc(i.ts?ago(i.ts):i.ago)}</p></div></button>`).join("");
 }
-const SVCL={sp:["#1db954","S"],yt:["#ff0033","▶"],am:["#fa2d48","♪"],lf:["#d51007","fm"]};
+const SVCL={sp:["#1db954","S"],yt:["#ff0033","▶"],am:["#fa2d48","♪"],lf:["#d51007","fm"],lb:["#eb743b","lb"]};
 function ago(ts){const m=(Date.now()-ts)/60000;return m<2?"только что":m<60?Math.round(m)+" мин назад":m<1440?Math.round(m/60)+" ч назад":m<2880?"вчера":Math.round(m/1440)+" дн назад"}
 function me(){
   $("#svcCard").innerHTML=Object.keys(SRC).map(k=>`<div class="row"><div class="logo-s" style="background:${SVCL[k][0]}">${SVCL[k][1]}</div><div class="t">${SRC[k]}<small>${st.svc[k]?"Синхронизировано сегодня в 9:12":"Не подключено"}</small></div><button class="cbtn ${st.svc[k]?"ok":""}" data-svc="${k}">${st.svc[k]?"Отключить":"Подключить"}</button></div>`).join("");
@@ -819,7 +819,7 @@ function deck(autoplay){
   $("#dCnt").textContent=l.length?plural(l.length,["Осталось","Осталось","Осталось"])+" "+l.length:"";
   cur=l[0]||null;
   if(!cur){stopAudio();const tot=DISCO.filter(dPass).length;
-    D2.innerHTML=`<div class="empty" style="margin:auto 0;padding:40px 10px"><div style="font-size:44px;margin-bottom:8px">✓</div>${DISCO.length?tot?"Всё послушал. Новые открытия соберём к понедельнику.":"С такими фильтрами пусто. Сдвинь «Размер» вправо или выключи «Местную сцену».":NATIVE?"Открытия появятся после обновления афиши: нужен Last.fm, чтобы понять твой вкус.":""}
+    D2.innerHTML=`<div class="empty" style="margin:auto 0;padding:40px 10px"><div style="font-size:44px;margin-bottom:8px">✓</div>${DISCO.length?tot?"Всё послушал. Новые открытия соберём к понедельнику.":"С такими фильтрами пусто. Сдвинь «Размер» вправо или выключи «Местную сцену».":NATIVE?"Открытия появятся после обновления афиши: подключи ListenBrainz или добавь артистов вручную, чтобы понять твой вкус.":""}
      ${tot?`<br><button class="cbtn" style="margin-top:16px" id="dAgain">Пересмотреть ещё раз</button>`:""}</div>`;return}
   const e=cur,d=D(e.d),pic=PIC[e.a]||e.pic;
   D2.innerHTML=`<div class="dk" id="dk"><div class="ph" style="${pic?`background-image:url('${esc(pic)}')`:`background:${g(hashC(e.a))}`}"><span class="lst">${esc(fmtL(e.listeners==null?-1:e.listeners))}</span>${e.local?`<span class="lst lc">Местная сцена</span>`:""}<h3>${esc(e.a)}</h3>
@@ -914,8 +914,8 @@ async function slFetch(a){
       const L=shows[0].s,[dd,mm,yy]=(L.eventDate||"").split("-");
       return{kind:"setlist",shows:shows.length,last:`${+dd} ${MONG[+mm-1]} ${yy}, ${L.venue&&L.venue.name}, ${L.venue&&L.venue.city&&L.venue.city.name}`,songs,url:L.url}}
   }catch(_){}}
-  if(S.lfKey){try{const j=await(await fetch(`https://ws.audioscrobbler.com/2.0/?method=artist.gettoptracks&limit=15&autocorrect=1&format=json&api_key=${encodeURIComponent(S.lfKey)}&artist=${encodeURIComponent(a)}`)).json();
-    const t=(j.toptracks&&j.toptracks.track)||[];if(t.length)return{kind:"top",songs:t.map(x=>({n:x.name}))}}catch(_){}}
+  try{const r=await dz("search/artist?limit=5&q="+encodeURIComponent(a));const k=nkey(a),h=(r.data||[]).find(x=>nkey(x.name)==k);
+    if(h){const j=await dz("artist/"+h.id+"/top?limit=15");const t=[...new Set((j.data||[]).map(x=>x.title))];if(t.length)return{kind:"top",songs:t.map(n=>({n}))}}}catch(_){}
   return{kind:"none"};
 }
 const ytm=q=>"https://music.youtube.com/search?q="+encodeURIComponent(q);
@@ -1119,7 +1119,7 @@ document.addEventListener("click",e=>{
   const d=e.target.closest("[data-frdel]");if(d){st.fr.list=st.fr.list.filter(f=>f.uid!==d.dataset.frdel);save();all();return}
 });
 
-/* ================= Android: реальные данные (Last.fm + Ticketmaster через SoonPlugin) ================= */
+/* ================= Android: реальные данные (ListenBrainz + Ticketmaster через SoonPlugin) ================= */
 const CITIES=[["Мадрид",40.4168,-3.7038,"28755-spain-madrid"],["Барселона",41.3874,2.1686,"28714-spain-barcelona"],["Валенсия",39.4699,-0.3763,"28802-spain-valencia"],["Севилья",37.3891,-5.9845,"34871-spain-seville"],["Бильбао",43.263,-2.935,"28716-spain-bilbao"],["Малага",36.7213,-4.4214,"71431-spain-malaga"],["Сарагоса",41.6488,-0.8891,"28809-spain-zaragoza"],["Аликанте",38.3452,-0.481,"34604-spain-alicante"],["Пальма",39.5696,2.6502,""],["Лиссабон",38.7223,-9.1393,"31802-portugal-lisbon"],["Порту",41.1579,-8.6291,"31805-portugal-porto"]];
 let S={};
 /* Ticketmaster: испанские концерты открываем на ticketmaster.es, где у человека аккаунт */
@@ -1155,8 +1155,8 @@ function applyState(x){
   DISCO.forEach(e=>{if(!have.has(e.id)&&!NOPE.has(e.a))EV.push(e)});mixExtra();
   const gnBy={};EV.forEach(e=>{if(e.gn!="other"&&!gnBy[e.a])gnBy[e.a]=e.gn});
   const poolG=n=>Object.keys(POOL).find(k=>POOL[k].includes(n));
-  ART=(x.artists||[]).map(a=>({n:a.n,gn:gnBy[a.n]||poolG(a.n)||"other",s:/lf/.test(a.src)?["lf"]:[],plays:a.plays||0,
-    h:a.plays?`${a.plays} ${plural(a.plays,["прослушивание","прослушивания","прослушиваний"])} в Last.fm`:"добавлен вручную",c:hashC(a.n)}));
+  ART=(x.artists||[]).map(a=>({n:a.n,gn:gnBy[a.n]||poolG(a.n)||"other",s:[/lb/.test(a.src)&&"lb",/lf/.test(a.src)&&"lf"].filter(Boolean),plays:a.plays||0,
+    h:a.plays?`${a.plays} ${plural(a.plays,["прослушивание","прослушивания","прослушиваний"])} в ${/lb/.test(a.src)?"ListenBrainz":"Last.fm"}`:"добавлен вручную",c:hashC(a.n)}));
   OTH=[];discOTH();EV.filter(e=>e.other).forEach(e=>{if(!OTH.some(o=>o.n===e.a))OTH.push({n:e.a,gn:gnBy[e.a]||e.gn,s:[],h:"похоже на "+(e.like||"твоих артистов"),c:hashC(e.a)})});
   const muted=new Set(x.muted||[]);st.bell={};ART.forEach(a=>st.bell[a.n]=!muted.has(a.n));
   INB=(x.inbox||[]).map(i=>({...i}));
@@ -1182,7 +1182,8 @@ function markRead(id){let ch=0;INB.forEach(i=>{if(i.e==id&&i.u){i.u=0;ch=1}});if
 /* настройки */
 if(NATIVE)me=function(){
   $("#svcCard").innerHTML=`
-   <div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${S.lfUser?esc(S.lfUser)+" · "+ART.filter(a=>a.s.includes("lf")).length+" артистов":"YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lfUser?"ok":""}" id="edLf">${S.lfUser?"Изменить":"Подключить"}</button></div>
+   <div class="row"><div class="logo-s" style="background:#eb743b">lb</div><div class="t">ListenBrainz<small>${S.lbUser?esc(S.lbUser)+" · "+ART.filter(a=>a.s.includes("lb")).length+" артистов":"Бесплатно и без ключа. YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lbUser?"ok":""}" id="edLb">${S.lbUser?"Изменить":"Подключить"}</button></div>
+   ${S.lfUser?`<div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${esc(S.lfUser)} · работает только с Last.fm Pro</small></div><button class="cbtn ok" id="edLf">Изменить</button></div>`:""}
    <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Ключ добавлен":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey?"ok":""}" id="edTm">${S.tmKey?"Изменить":"Добавить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#e8a33d">sl</div><div class="t">setlist.fm<small>${S.slKey?"Ключ добавлен · сетлисты перед концертами":"Чтобы видеть, что играли на последних концертах"}</small></div><button class="cbtn ${S.slKey?"ok":""}" id="edSl">${S.slKey?"Изменить":"Добавить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#f80046">sk</div><div class="t">Маленькие залы<small>${S.metro?"Songkick: вся афиша города"+(S.discoError?" · не удалось: "+esc(S.discoError):S.discoTs?" · "+ago(S.discoTs):""):"Для этого города нет афиши Songkick"}</small></div></div>
@@ -1196,9 +1197,10 @@ if(NATIVE)me=function(){
 function cityRow(){const cur=HOME.name;return `<div class="chips" id="cityCh" style="flex-wrap:wrap;margin:0 0 12px;padding:0">${CITIES.map(([n])=>`<button data-city="${esc(n)}" class="${n==cur?"on":""}">${esc(n)}</button>`).join("")}</div>`}
 function keySheet(kind){
   if(kind=="sl")return slSheet();
+  if(kind=="lb")return lbSheet();
   const lf=kind=="lf";
   $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">${lf?"Last.fm":"Ticketmaster"}</h3>
-   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. Ключ бесплатный: last.fm/api/account/create. Поставь Pano Scrobbler, чтобы туда попадала музыка из YouTube Music и Spotify.":"Consumer Key для поиска концертов. Это отдельный бесплатный аккаунт разработчика на developer.ticketmaster.com (любая почта), он не связан с твоим аккаунтом на ticketmaster.es. После входа: My Apps → Consumer Key. Билеты всё равно открываются на ticketmaster.es."}</p>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${lf?"Логин и ключ API. С декабря 2026 ключи Last.fm работают только с подпиской Pro. Без неё подключи ListenBrainz, он бесплатный.":"Consumer Key для поиска концертов. Это отдельный бесплатный аккаунт разработчика на developer.ticketmaster.com (любая почта), он не связан с твоим аккаунтом на ticketmaster.es. После входа: My Apps → Consumer Key. Билеты всё равно открываются на ticketmaster.es."}</p>
    ${lf?`<div class="search" style="margin-bottom:10px"><input id="kUser" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>`:""}
    <div class="search" style="margin-bottom:16px"><input id="kKey" placeholder="Ключ API" value="${esc(lf?S.lfKey||"":S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    <div class="acts"><button class="big pri" id="kSave">Сохранить и обновить</button><button class="big" id="kOpen" style="grid-column:1/-1">Получить ключ</button></div></div>`;
@@ -1206,6 +1208,16 @@ function keySheet(kind){
   $("#kOpen").onclick=()=>Capacitor.Plugins.Browser.open({url:lf?"https://www.last.fm/api/account/create":"https://developer-acct.ticketmaster.com/user/login"});
   $("#kSave").onclick=async()=>{const v=$("#kKey").value.trim();const o=lf?{lfUser:$("#kUser").value.trim(),lfKey:v}:{tmKey:v};
     S=await SP.setSettings(o);close();applyState(S);nativeSync()};
+}
+const LBTXT="Бесплатный открытый сервис вместо Last.fm, ключ не нужен. Зарегистрируйся на listenbrainz.org, потом в Pano Scrobbler: Настройки → Аккаунты → ListenBrainz, вставь токен со страницы listenbrainz.org/settings. Сюда впиши только ник.";
+function lbSheet(){
+  $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">ListenBrainz</h3>
+   <p style="color:var(--mut);margin:0 0 16px;font-size:15px">${LBTXT}</p>
+   <div class="search" style="margin-bottom:16px"><input id="kUser" placeholder="Ник на ListenBrainz" value="${esc(S.lbUser||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="acts"><button class="big pri" id="kSave">Сохранить и обновить</button><button class="big" id="kOpen" style="grid-column:1/-1">Открыть ListenBrainz</button></div></div>`;
+  $("#scrim").classList.add("on");$("#sheet").classList.add("on");
+  $("#kOpen").onclick=()=>Capacitor.Plugins.Browser.open({url:"https://listenbrainz.org/login/"});
+  $("#kSave").onclick=async()=>{S=await SP.setSettings({lbUser:$("#kUser").value.trim()});close();applyState(S);nativeSync()};
 }
 function slSheet(){
   $("#sheet").innerHTML=`<div class="sb" style="padding-top:28px"><h3 style="font-size:28px;font-weight:500;letter-spacing:-.03em;margin:0 0 8px">setlist.fm</h3>
@@ -1219,6 +1231,7 @@ function slSheet(){
 document.addEventListener("click",async e=>{
   if(!NATIVE)return;
   if(e.target.closest("#edLf"))return keySheet("lf");
+  if(e.target.closest("#edLb"))return keySheet("lb");
   if(e.target.closest("#edTm"))return keySheet("tm");
   if(e.target.closest("#edSl"))return keySheet("sl");
   if(e.target.closest("#syncBtn"))return nativeSync();
@@ -1233,13 +1246,12 @@ let obN=0;
 function nativeOb(n){obN=n;$("#ob").classList.add("on");const I=$("#obIn");
   const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
   if(n==0)I.innerHTML=`${dots}<h1>Больше не пропускай концерты<i>.</i></h1><p class="lead">Soon. смотрит, что ты слушаешь, и сам находит концерты этих артистов рядом с тобой. Новые анонсы приходят уведомлением.</p>
-   <div class="card"><div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>Сюда Pano Scrobbler пишет всё, что играет в YouTube Music и Spotify</small></div></div>
+   <div class="card"><div class="row"><div class="logo-s" style="background:#eb743b">lb</div><div class="t">ListenBrainz<small>Сюда Pano Scrobbler пишет всё, что играет в YouTube Music и Spotify</small></div></div>
    <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>Афиша концертов в Испании и рядом</small></div></div></div>
    <div class="foot"><button class="big pri" id="o1">Начать</button></div>`;
-  if(n==1)I.innerHTML=`${dots}<h1>Last.fm<i>.</i></h1><p class="lead">Логин и бесплатный ключ API. Можно пропустить и добавить артистов вручную.</p>
-   <div class="search" style="margin-bottom:10px"><input id="oU" placeholder="Логин Last.fm" value="${esc(S.lfUser||"")}" autocapitalize="off" autocomplete="off"></div>
-   <div class="search"><input id="oK" placeholder="Ключ API Last.fm" value="${esc(S.lfKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
-   <div class="foot"><button class="big pri" id="o2">Дальше</button><button class="big" id="oGet" data-url="https://www.last.fm/api/account/create" style="background:none;border:0;color:var(--mut)">Получить ключ</button><button class="big" id="oSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
+  if(n==1)I.innerHTML=`${dots}<h1>Что ты слушаешь<i>?</i></h1><p class="lead">${LBTXT} Можно пропустить и добавить артистов вручную.</p>
+   <div class="search" style="margin-bottom:10px"><input id="oU" placeholder="Ник на ListenBrainz" value="${esc(S.lbUser||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="foot"><button class="big pri" id="o2">Дальше</button><button class="big" id="oGet" data-url="https://listenbrainz.org/login/" style="background:none;border:0;color:var(--mut)">Открыть ListenBrainz</button><button class="big" id="oSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
   if(n==2)I.innerHTML=`${dots}<h1>Афиша<i>.</i></h1><p class="lead">Ключ Ticketmaster (Consumer Key) и твой город. Ключ берётся на developer.ticketmaster.com: это отдельный аккаунт разработчика, не твой аккаунт на ticketmaster.es.</p>
    <div class="search" style="margin-bottom:14px"><input id="oT" placeholder="Ключ Ticketmaster" value="${esc(S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    ${cityRow()}
@@ -1253,7 +1265,7 @@ $("#ob").addEventListener("click",async e=>{
   if(b.dataset.url)return Capacitor.Plugins.Browser.open({url:b.dataset.url});
   if(b.dataset.city){const r=CITIES.find(x=>x[0]==b.dataset.city);S=await SP.setSettings({city:r[0],lat:r[1],lon:r[2],metro:r[3]});HOME={name:r[0],lat:r[1],lon:r[2]};const t=$("#oT")&&$("#oT").value;nativeOb(2);if(t)$("#oT").value=t;return}
   if(b.id=="o1")return nativeOb(1);
-  if(b.id=="o2"){S=await SP.setSettings({lfUser:$("#oU").value.trim(),lfKey:$("#oK").value.trim()});return nativeOb(2)}
+  if(b.id=="o2"){S=await SP.setSettings({lbUser:$("#oU").value.trim()});return nativeOb(2)}
   if(b.id=="oSkip"){nativeOb(2);openBub();return}
   if(b.id=="o3"){if(!$("#oT").value.trim())return toast("Нужен ключ Ticketmaster");S=await SP.setSettings({tmKey:$("#oT").value.trim()});return nativeOb(3)}
   if(b.id=="o4"){await SP.requestNotifications();st.ob=1;save();$("#ob").classList.remove("on");S=await SP.getState();applyState(S);nativeSync()}

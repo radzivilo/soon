@@ -62,6 +62,7 @@ public class Engine {
             p.edit().putBoolean("syncing", true).putString("progress", "").apply();
             String lfUser = p.getString("lfUser", "").trim();
             String lfKey = p.getString("lfKey", "").trim();
+            String lbUser = p.getString("lbUser", "").trim();
             String tmKey = p.getString("tmKey", "").trim();
             if (tmKey.isEmpty()) throw new Exception("Нет ключа Ticketmaster");
             double lat = Double.longBitsToDouble(p.getLong("lat", Double.doubleToLongBits(40.4168)));
@@ -79,8 +80,16 @@ public class Engine {
             }
             if (!lfUser.isEmpty() && !lfKey.isEmpty()) {
                 progress(p, "Читаем Last.fm…");
-                addTop(artists, lfUser, lfKey, "12month", 100);
-                addTop(artists, lfUser, lfKey, "overall", 60);
+                try {
+                    addTop(artists, lfUser, lfKey, "12month", 100);
+                    addTop(artists, lfUser, lfKey, "overall", 60);
+                } catch (Exception ex) {
+                    if (lbUser.isEmpty() && artists.isEmpty()) throw ex;
+                }
+            }
+            if (!lbUser.isEmpty()) {
+                progress(p, "Читаем ListenBrainz…");
+                Taste.topArtists(artists, lbUser);
             }
             JSONArray artistArr = new JSONArray();
             for (JSONObject a : artists.values()) artistArr.put(a);
@@ -99,16 +108,15 @@ public class Engine {
 
             // ---------- 4. Похожие артисты
             List<JSONObject> recs = new ArrayList<>();
-            if (!lfKey.isEmpty() && artists.size() > 0) {
+            if (artists.size() > 0) {
                 progress(p, "Ищем похожих артистов…");
+                JSONObject dzc = obj(p.getString("dz", "{}"));
                 LinkedHashMap<String, String> similar = new LinkedHashMap<>(); // key → "name|похоже на X"
                 int k = 0;
                 for (JSONObject a : artists.values()) {
                     if (k++ >= 10) break;
                     try {
-                        JSONObject r = get(LF + "?method=artist.getsimilar&limit=6&autocorrect=1&format=json&api_key=" + enc(lfKey) + "&artist=" + enc(a.getString("n")));
-                        JSONArray sa = r.optJSONObject("similarartists") != null ? r.getJSONObject("similarartists").optJSONArray("artist") : null;
-                        if (sa == null) continue;
+                        JSONArray sa = Taste.similar(dzc, a.getString("n"), 6, System.currentTimeMillis());
                         for (int j = 0; j < sa.length(); j++) {
                             String sn = sa.getJSONObject(j).optString("name");
                             String sk = key(sn);
@@ -118,6 +126,7 @@ public class Engine {
                     } catch (Exception ignored) { }
                 }
                 int m = 0;
+                p.edit().putString("dz", dzc.toString()).apply();
                 for (String v : similar.values()) {
                     if (m++ >= 30) break;
                     String[] parts = v.split("\\|", 2);
@@ -138,13 +147,13 @@ public class Engine {
                 try {
                     Set<String> tmDays = new HashSet<>();
                     for (JSONObject e : events) tmDays.add(key(e.getString("a")) + "|" + e.optString("dl"));
-                    Disco.Result dr = Disco.run(p, artists, lfKey, tmDays);
+                    Disco.Result dr = Disco.run(p, artists, tmDays);
                     skExtra = new JSONArray();
                     for (JSONObject e : dr.mine) skExtra.put(e);
                     for (JSONObject e : dr.venueEvents) skExtra.put(e);
                     SharedPreferences.Editor ed = p.edit().putString("skExtra", skExtra.toString())
                             .putString("venues", dr.venues.toString()).putLong("discoTs", now).putBoolean("discoForce", false).putString("discoError", "");
-                    if (dr.disco.length() > 0 || !lfKey.isEmpty()) ed.putString("disco", dr.disco.toString());
+                    if (dr.disco.length() > 0 || artists.size() > 0) ed.putString("disco", dr.disco.toString());
                     ed.apply();
                     if (!firstRun && p.getBoolean("notify", true) && dr.disco.length() >= 3 && now - p.getLong("discoNotif", 0) > 7L * 86400000L) {
                         p.edit().putLong("discoNotif", now).apply();
@@ -445,7 +454,7 @@ public class Engine {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(15000);
             c.setReadTimeout(20000);
-            c.setRequestProperty("User-Agent", "Soon/1.0 (Android)");
+            c.setRequestProperty("User-Agent", "SoonConcerts/1.1 (Android; personal concert alerts)");
             c.setRequestProperty("Accept", "application/json");
             int code = c.getResponseCode();
             if (code == 429) { c.disconnect(); Thread.sleep(1500L * (attempt + 1)); continue; }
@@ -455,7 +464,7 @@ public class Engine {
             while ((line = r.readLine()) != null) sb.append(line);
             r.close();
             c.disconnect();
-            if (code == 401) throw new Exception(url.contains("ticketmaster") ? "Ticketmaster не принял ключ" : "Last.fm не принял ключ");
+            if (code == 401) throw new Exception(url.contains("ticketmaster") ? "Ticketmaster не принял ключ" : url.contains("audioscrobbler") ? "Last.fm не принял ключ (с декабря 2026 нужен Pro)" : "HTTP 401");
             if (code >= 400 && !url.contains("audioscrobbler")) throw new Exception("HTTP " + code);
             return sb.length() == 0 ? new JSONObject() : new JSONObject(sb.toString());
         }
