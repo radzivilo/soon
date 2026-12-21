@@ -119,6 +119,7 @@ public class SoonPlugin extends Plugin {
         }
         if (call.getData().has("inbox")) e.putString("inbox", call.getData().optJSONArray("inbox") != null ? call.getData().optJSONArray("inbox").toString() : "[]");
         e.apply();
+        if (call.getData().has("goingEv") || call.getData().has("events")) SoonWidget.updateAll(getContext());
         call.resolve(state());
     }
 

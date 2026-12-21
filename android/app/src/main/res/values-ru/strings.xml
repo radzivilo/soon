@@ -4,4 +4,8 @@
     <string name="title_activity_main">Скоро.</string>
     <string name="channel_announce">Новые концерты</string>
     <string name="channel_announce_desc">Когда твои артисты объявляют концерт рядом с тобой</string>
+    <string name="widget_name">Ближайший концерт</string>
+    <string name="widget_desc">Сколько осталось до ближайшего концерта</string>
+    <string name="widget_cover_name">Soon. на внешний экран</string>
+    <string name="widget_cover_desc">Ближайший концерт на внешнем экране Flip</string>
 </resources>

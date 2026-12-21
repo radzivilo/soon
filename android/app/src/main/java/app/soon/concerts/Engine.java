@@ -212,6 +212,7 @@ public class Engine {
 
             if (p.getBoolean("notify", true)) notifyFresh(ctx, p, fresh, firstRun ? evArr.length() : -1);
             if (p.getBoolean("notify", true)) warmUp(ctx, p);
+            SoonWidget.updateAll(ctx);
         } catch (Exception e) {
             p.edit().putString("lastError", String.valueOf(e.getMessage())).apply();
             throw e;

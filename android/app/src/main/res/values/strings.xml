@@ -6,4 +6,8 @@
     <string name="custom_url_scheme">app.soon.concerts</string>
     <string name="channel_announce">New concerts</string>
     <string name="channel_announce_desc">When artists you listen to announce a show near you</string>
+    <string name="widget_name">Next concert</string>
+    <string name="widget_desc">Countdown to your next concert</string>
+    <string name="widget_cover_name">Soon. for the cover screen</string>
+    <string name="widget_cover_desc">Next concert on the Flip cover screen</string>
 </resources>

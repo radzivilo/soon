@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#F2F2EF</color>
+    <color name="w_text">#0C0C0E</color>
+    <color name="w_muted">#5F5F66</color>
+    <color name="w_dot">#FF5A36</color>
+    <color name="w_line">#140C0C0E</color>
+    <color name="w_cov_bg">#000000</color>
+    <color name="w_cov_text">#F5F5F5</color>
+    <color name="w_cov_muted">#8A8A90</color>
+    <color name="w_cov_dot">#FF3B30</color>
+</resources>

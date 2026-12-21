@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="start|center_vertical"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:orientation="horizontal">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium" android:text="Soon" android:textColor="@color/w_text" android:textSize="15sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black" android:text="." android:textColor="@color/w_dot" android:textSize="15sp" />
+        <TextView android:id="@+id/w_new" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" android:background="@drawable/widget_pill" android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="1dp" android:paddingBottom="1dp" android:textColor="#FFFFFF" android:textSize="11sp"
+            android:fontFamily="sans-serif-medium" android:maxLines="1" android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/w_kicker"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="start"
+        android:maxLines="1"
+        android:textColor="@color/w_muted"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/w_count"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:autoSizeMaxTextSize="44sp"
+        android:autoSizeMinTextSize="22sp"
+        android:autoSizeTextType="uniform"
+        android:fontFamily="sans-serif-light"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="—"
+        android:textColor="@color/w_text" />
+
+    <TextView
+        android:id="@+id/w_artist"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:autoSizeMaxTextSize="24sp"
+        android:autoSizeMinTextSize="14sp"
+        android:autoSizeTextType="uniform"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="start|top"
+        android:maxLines="2"
+        android:textColor="@color/w_text" />
+
+    <TextView
+        android:id="@+id/w_where"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:ellipsize="end"
+        android:gravity="start"
+        android:maxLines="2"
+        android:textColor="@color/w_muted"
+        android:textSize="13sp" />
+</LinearLayout>
