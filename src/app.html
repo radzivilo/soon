@@ -1171,7 +1171,7 @@ function status(){const el=$("#syncSt");if(!el)return;
   el.textContent=S.syncing?(S.progress||"Обновляем…"):S.lastError?"Ошибка: "+S.lastError:S.lastSync?"Обновлено "+ago(S.lastSync):"Ещё не обновлялось"}
 let polling=0;
 async function nativeSync(quiet){
-  if(!S.tmKey){if(!quiet)toast("Сначала добавь ключ Ticketmaster");return}
+  if(!S.tmKey&&!S.tmBuiltin){if(!quiet)toast("Сначала добавь ключ Ticketmaster");return}
   S.syncing=true;status();if(!quiet)toast("Обновляем афишу…");
   clearInterval(polling);polling=setInterval(async()=>{const x=await SP.getState();if(x.progress){S.progress=x.progress;status()}},700);
   const x=await SP.syncNow();clearInterval(polling);
@@ -1184,7 +1184,7 @@ if(NATIVE)me=function(){
   $("#svcCard").innerHTML=`
    <div class="row"><div class="logo-s" style="background:#eb743b">lb</div><div class="t">ListenBrainz<small>${S.lbUser?esc(S.lbUser)+" · "+ART.filter(a=>a.s.includes("lb")).length+" артистов":"Бесплатно и без ключа. YouTube Music и Spotify попадают сюда через Pano Scrobbler"}</small></div><button class="cbtn ${S.lbUser?"ok":""}" id="edLb">${S.lbUser?"Изменить":"Подключить"}</button></div>
    ${S.lfUser?`<div class="row"><div class="logo-s" style="background:#d51007">fm</div><div class="t">Last.fm<small>${esc(S.lfUser)} · работает только с Last.fm Pro</small></div><button class="cbtn ok" id="edLf">Изменить</button></div>`:""}
-   <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Ключ добавлен":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey?"ok":""}" id="edTm">${S.tmKey?"Изменить":"Добавить"}</button></div>
+   <div class="row"><div class="logo-s" style="background:#026cdf">tm</div><div class="t">Ticketmaster<small>${S.tmKey?"Свой ключ добавлен":S.tmBuiltin?"Работает со встроенным ключом":"Нужен ключ, чтобы искать концерты"}</small></div><button class="cbtn ${S.tmKey||S.tmBuiltin?"ok":""}" id="edTm">${S.tmKey||S.tmBuiltin?"Изменить":"Добавить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#e8a33d">sl</div><div class="t">setlist.fm<small>${S.slKey?"Ключ добавлен · сетлисты перед концертами":"Чтобы видеть, что играли на последних концертах"}</small></div><button class="cbtn ${S.slKey?"ok":""}" id="edSl">${S.slKey?"Изменить":"Добавить"}</button></div>
    <div class="row"><div class="logo-s" style="background:#f80046">sk</div><div class="t">Маленькие залы<small>${S.metro?"Songkick: вся афиша города"+(S.discoError?" · не удалось: "+esc(S.discoError):S.discoTs?" · "+ago(S.discoTs):""):"Для этого города нет афиши Songkick"}</small></div></div>
    <div class="row"><div class="t">Афиша<small id="syncSt"></small></div><button class="cbtn" id="syncBtn">Обновить</button></div>`;
@@ -1253,7 +1253,7 @@ function nativeOb(n){obN=n;$("#ob").classList.add("on");const I=$("#obIn");
    <div class="search" style="margin-bottom:10px"><input id="oU" placeholder="Ник на ListenBrainz" value="${esc(S.lbUser||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    <div class="foot"><button class="big pri" id="o2">Дальше</button><button class="big" id="oGet" data-url="https://listenbrainz.org/login/" style="background:none;border:0;color:var(--mut)">Открыть ListenBrainz</button><button class="big" id="oSkip" style="background:none;border:0;color:var(--mut)">Добавлю артистов вручную</button></div>`;
   if(n==2)I.innerHTML=`${dots}<h1>Афиша<i>.</i></h1><p class="lead">Ключ Ticketmaster (Consumer Key) и твой город. Ключ берётся на developer.ticketmaster.com: это отдельный аккаунт разработчика, не твой аккаунт на ticketmaster.es.</p>
-   <div class="search" style="margin-bottom:14px"><input id="oT" placeholder="Ключ Ticketmaster" value="${esc(S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+   <div class="search" style="margin-bottom:14px"><input id="oT" placeholder="${S.tmBuiltin?"Ключ уже встроен, поле можно оставить пустым":"Ключ Ticketmaster"}" value="${esc(S.tmKey||"")}" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
    ${cityRow()}
    <div class="foot"><button class="big pri" id="o3">Дальше</button><button class="big" id="oGet" data-url="https://developer-acct.ticketmaster.com/user/login" style="background:none;border:0;color:var(--mut)">Получить ключ</button></div>`;
   if(n==3)I.innerHTML=`${dots}<h1>Уведомления<i>?</i></h1><p class="lead">Пришлём, как только кто-то из твоих артистов объявит концерт. Проверяем несколько раз в день в фоне.</p>
@@ -1267,7 +1267,7 @@ $("#ob").addEventListener("click",async e=>{
   if(b.id=="o1")return nativeOb(1);
   if(b.id=="o2"){S=await SP.setSettings({lbUser:$("#oU").value.trim()});return nativeOb(2)}
   if(b.id=="oSkip"){nativeOb(2);openBub();return}
-  if(b.id=="o3"){if(!$("#oT").value.trim())return toast("Нужен ключ Ticketmaster");S=await SP.setSettings({tmKey:$("#oT").value.trim()});return nativeOb(3)}
+  if(b.id=="o3"){if(!$("#oT").value.trim()&&!S.tmBuiltin)return toast("Нужен ключ Ticketmaster");S=await SP.setSettings({tmKey:$("#oT").value.trim()});return nativeOb(3)}
   if(b.id=="o4"){await SP.requestNotifications();st.ob=1;save();$("#ob").classList.remove("on");S=await SP.getState();applyState(S);nativeSync()}
 },true);
 async function nativeInit(){
@@ -1288,7 +1288,7 @@ async function nativeInit(){
   try{const v=localStorage.getItem("soon_tab");if(v)show(v)}catch(e){}
   $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)try{localStorage.setItem("soon_tab",b.dataset.v)}catch(_){}});
   S=await SP.getState();st.nt.quiet=S.quiet?1:0;applyState(S);frRefresh();
-  if(!S.tmKey)nativeOb(0);else if(Date.now()-S.lastSync>3*3600e3)nativeSync(true);
+  if(!S.tmKey&&(!S.tmBuiltin||!st.ob))nativeOb(0);else if(Date.now()-S.lastSync>3*3600e3)nativeSync(true);
 }
 
 if(NATIVE){nativeInit()}else{

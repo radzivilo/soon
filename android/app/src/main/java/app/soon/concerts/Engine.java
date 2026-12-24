@@ -50,6 +50,12 @@ public class Engine {
     private static final String LF = "https://ws.audioscrobbler.com/2.0/";
     private static long lastCall = 0;
 
+    /** Свой ключ из настроек, иначе встроенный при сборке. */
+    static String tmKey(SharedPreferences p) {
+        String k = p.getString("tmKey", "").trim();
+        return k.isEmpty() ? BuildConfig.TM_KEY.trim() : k;
+    }
+
     static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
@@ -63,7 +69,7 @@ public class Engine {
             String lfUser = p.getString("lfUser", "").trim();
             String lfKey = p.getString("lfKey", "").trim();
             String lbUser = p.getString("lbUser", "").trim();
-            String tmKey = p.getString("tmKey", "").trim();
+            String tmKey = tmKey(p);
             if (tmKey.isEmpty()) throw new Exception("Нет ключа Ticketmaster");
             double lat = Double.longBitsToDouble(p.getLong("lat", Double.doubleToLongBits(40.4168)));
             double lon = Double.longBitsToDouble(p.getLong("lon", Double.doubleToLongBits(-3.7038)));

@@ -52,6 +52,7 @@ public class SoonPlugin extends Plugin {
         o.put("lfKey", p.getString("lfKey", ""));
         o.put("lbUser", p.getString("lbUser", ""));
         o.put("tmKey", p.getString("tmKey", ""));
+        o.put("tmBuiltin", !BuildConfig.TM_KEY.trim().isEmpty());
         o.put("slKey", p.getString("slKey", ""));
         o.put("city", p.getString("city", "Мадрид"));
         o.put("lat", Double.longBitsToDouble(p.getLong("lat", Double.doubleToLongBits(40.4168))));

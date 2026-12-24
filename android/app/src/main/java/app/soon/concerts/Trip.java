@@ -22,7 +22,7 @@ import org.json.JSONObject;
 public class Trip {
 
     static JSONObject search(SharedPreferences p, double lat, double lon, String from, String to, String metro) throws Exception {
-        String tmKey = p.getString("tmKey", "").trim();
+        String tmKey = Engine.tmKey(p);
         long fromTs = java.sql.Date.valueOf(from).getTime();
         long toTs = java.sql.Date.valueOf(to).getTime() + 86400000L;
 

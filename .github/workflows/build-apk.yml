@@ -34,6 +34,8 @@ jobs:
 
       - name: Сборка APK
         working-directory: android
+        env:
+          TM_KEY: ${{ secrets.TM_KEY }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
